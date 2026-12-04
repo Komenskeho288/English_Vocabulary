@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Warm-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@300;400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f3f6fb; --surface: #ffffff; --ink: #15203a; --muted: #56627c; --line: #dbe2ee;
+  --accent: #2346c4; --accent-soft: #e4eafc;
+  --good: #1d7f47; --good-soft: #def3e6; --bad: #b8332b; --bad-soft: #fbe3e1;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Lexend", "Segoe UI", system-ui, sans-serif;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1321; --surface: #171f33; --ink: #e7ecf6; --muted: #9ba7c0; --line: #2a3552;
+    --accent: #93abff; --accent-soft: #1f2b4f;
+    --good: #5fd08e; --good-soft: #143524; --bad: #ff867c; --bad-soft: #3d1a18;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1321; --surface: #171f33; --ink: #e7ecf6; --muted: #9ba7c0; --line: #2a3552;
+  --accent: #93abff; --accent-soft: #1f2b4f;
+  --good: #5fd08e; --good-soft: #143524; --bad: #ff867c; --bad-soft: #3d1a18;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 28px 64px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.55; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+.site-head { margin-bottom: 24px; }
+.brand { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; letter-spacing: -0.02em; }
+.tagline { color: var(--muted); margin: 6px 0 0; max-width: 60ch; }
+.tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.chip { border: 1px solid var(--line); background: var(--surface); padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip .n { opacity: 0.75; font-size: 0.8rem; margin-left: 4px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; min-width: 0; }
+.step-title { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.step-num { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; color: var(--accent); line-height: 1; }
+.step-title h2 { font-size: 1.3rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.units { margin-top: 12px; }
+.units summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
+.unit-group { margin-top: 10px; }
+.unit-group h3 { font-size: 0.95rem; margin-bottom: 6px; }
+.chip.unit { font-size: 0.8rem; padding: 4px 11px; }
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.ex { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; }
+.ex:hover { border-color: var(--accent); }
+.ex b { font-family: var(--font-display); font-size: 1.08rem; }
+.ex span { color: var(--muted); font-size: 0.86rem; line-height: 1.4; }
+.ex[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; text-decoration: none; color: var(--ink); }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.big { padding: 12px 24px; font-size: 1.08rem; }
+.btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.field select { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 8px; }
+.warn { background: var(--bad-soft); color: var(--bad); padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; }
+
+/* Practice */
+.back svg { width: 18px; height: 18px; fill: currentColor; }
+.back { display: inline-flex; gap: 6px; align-items: center; background: none; border: 0; padding: 4px 0; color: var(--accent); font-weight: 500; margin-bottom: 10px; }
+.topline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.bar { width: 100%; height: 8px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; display: grid; gap: 18px; }
+.ask { text-align: center; display: grid; gap: 6px; justify-items: center; }
+.ask .what { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.ask .word { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.15; overflow-wrap: anywhere; }
+.ask .note { color: var(--muted); font-size: 0.85rem; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .opts { grid-template-columns: 1fr; } }
+.opt { text-align: center; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 14px 12px; font-size: 1.15rem; font-weight: 500; overflow-wrap: anywhere; }
+.opt.en { font-size: 1.25rem; letter-spacing: 0.01em; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.right { background: var(--good-soft); border-color: var(--good); color: var(--good); opacity: 1; }
+.opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); text-decoration: line-through; opacity: 1; }
+.opt .sub { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); text-decoration: none; }
+.typebox { display: flex; gap: 8px; max-width: 520px; width: 100%; margin: 0 auto; }
+.typebox input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 12px 14px; font-size: 1.2rem; text-align: center; }
+.typebox input.ok { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+.typebox input.no { border-color: var(--bad); background: var(--bad-soft); }
+@media (max-width: 520px) { .typebox { flex-direction: column; } }
+.helpers { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font-size: 0.9rem; }
+.feedback { min-height: 1.6em; text-align: center; font-size: 1.05rem; }
+.feedback .ok { color: var(--good); font-weight: 600; }
+.feedback .no { color: var(--bad); font-weight: 600; }
+.feedback .ans { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; }
+.d-bad { color: var(--bad); background: var(--bad-soft); border-radius: 3px; padding: 0 2px; }
+.say { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--accent); color: var(--surface); display: grid; place-items: center; }
+.say svg { width: 28px; height: 28px; fill: currentColor; }
+.say.mini { width: 34px; height: 34px; }
+.say.mini svg { width: 16px; height: 16px; }
+.nextrow { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; min-height: 46px; }
+.done { text-align: center; display: grid; gap: 14px; justify-items: center; }
+.big-score { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; color: var(--accent); line-height: 1; }
+.mistakes { width: 100%; max-width: 520px; text-align: left; border-collapse: collapse; font-size: 0.95rem; }
+.mistakes td { padding: 6px 8px; border-top: 1px solid var(--line); }
+.mistakes td:first-child { font-weight: 600; }
+
+/* Word lists */
+.search { width: 100%; max-width: 420px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 12px; font-size: 1rem; }
+.wl h3 { font-size: 1.05rem; margin: 18px 0 6px; }
+.wl table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.wl td { padding: 5px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+.wl td.en { font-weight: 600; width: 45%; }
+.wl td.sp { width: 44px; }
+.wl .lvl-title { font-size: 1.4rem; margin-top: 26px; }
+footer { margin-top: 40px; color: var(--muted); font-size: 0.8rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-head">
+    <h1 class="brand">Word Warm-up</h1>
+    <p class="tagline">Practise the words from Project 1, 2, 3 and 4. Choose your levels, choose an exercise and go. Nothing is saved or sent anywhere.</p>
+  </header>
+  <main id="app"></main>
+  <footer>Word lists follow the Project textbooks (Oxford University Press); translations and exercises were made for this site. The "Listen" exercises use your device's own English voice. <span id="counts"></span></footer>
+</div>
+
+<!-- The words live in words.js. Edit that file to add or change words. -->
+<script src="words.js"></script>
+<script>
+/* You don't need to change anything in this file. Words are in words.js. */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ICON = {
+  speak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>'
+};
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- Words ---------- */
+const LEVELS = [];
+const ALL = [];
+(function parse() {
+  const seen = new Set();
+  (typeof WORDLISTS !== "undefined" ? WORDLISTS : []).forEach((L, li) => {
+    const lvl = { id: L.id, title: L.title, units: [], words: [] };
+    let unit = null;
+    L.words.split("\n").forEach(line => {
+      line = line.trim();
+      if (!line) return;
+      if (line.startsWith("##")) { unit = { id: L.id + "-" + lvl.units.length, name: line.replace(/^#+\s*/, ""), words: [] }; lvl.units.push(unit); return; }
+      const i = line.indexOf("=");
+      if (i < 0) return;
+      const en = line.slice(0, i).trim(), cz = line.slice(i + 1).trim();
+      if (!en || !cz) return;
+      const key = en.toLowerCase();
+      if (seen.has(key)) return;          // each word only once, at its first level
+      seen.add(key);
+      if (!unit) { unit = { id: L.id + "-0", name: "Words", words: [] }; lvl.units.push(unit); }
+      const w = { en, cz, lvl: L.id, lvlTitle: L.title, unit: unit.id, unitName: unit.name, idx: ALL.length };
+      unit.words.push(w); lvl.words.push(w); ALL.push(w);
+    });
+    LEVELS.push(lvl);
+  });
+})();
+
+/* Comparing typed answers: capitals, accents (é = e), extra spaces and every kind of apostrophe (' ’ ` ´) don't matter. */
+const APOS = /[‘’‛′`´ʼʹ]/g;
+const norm = s => String(s).replace(APOS, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/\(.*?\)/g, " ").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
+const CZ_INDEX = {};
+ALL.forEach(w => { const k = norm(w.cz); (CZ_INDEX[k] = CZ_INDEX[k] || []).push(w); });
+const EN_SET = new Set(ALL.map(w => norm(w.en)));
+
+/* American spellings: accepted when typing (with a note), never used as "wrong" options. */
+function usVariants(word) {
+  const v = new Set();
+  const rules = [[/our\b/g, "or"], [/tre\b/g, "ter"], [/ise\b/g, "ize"], [/isation\b/g, "ization"], [/yse\b/g, "yze"], [/ogue\b/g, "og"],
+                 [/grey/g, "gray"], [/programme/g, "program"], [/pyjamas/g, "pajamas"], [/aeroplane/g, "airplane"], [/mum\b/g, "mom"],
+                 [/jewellery/g, "jewelry"], [/practise/g, "practice"], [/cheque/g, "check"], [/tyre/g, "tire"], [/aluminium/g, "aluminum"],
+                 [/ll(ed|ing|er)\b/g, "l$1"], [/racquet/g, "racket"], [/racket/g, "racquet"], [/yoghurt/g, "yogurt"], [/moustache/g, "mustache"], [/plough/g, "plow"]];
+  rules.forEach(([re, to]) => { const n = word.replace(re, to); if (n !== word) v.add(n); });
+  return v;
+}
+
+/* ---------- Wrong spellings (distractors) ---------- */
+const VOWELS = "aeiou";
+/* Typical spelling mistakes, best first. Each wrong spelling gets a score: lower = more believable. */
+const SWAPS = [
+  // 1: classic English traps
+  [1, "ie", "ei"], [1, "ei", "ie"], [1, "ea", "ee"], [1, "ee", "ea"], [1, "ou", "ow"], [1, "ow", "ou"], [1, "ai", "ay"], [1, "ay", "ai"],
+  [1, "ph", "f"], [1, "ck", "k"], [1, "tion", "sion"], [1, "sion", "tion"], [1, "ight", "ite"], [1, "ough", "uff"], [1, "wh", "w"],
+  [1, "kn", "n"], [1, "mb", "m"], [1, "our", "or"], [1, "ture", "cher"], [1, "ful", "full"], [1, "ous", "us"],
+  [1, "ence", "ance"], [1, "ance", "ence"], [1, "ible", "able"], [1, "able", "ible"], [1, "er", "ar"], [1, "ar", "er"], [1, "or", "er"],
+  [1, "ey", "ay"], [1, "y", "ie"], [1, "ie", "y"], [1, "le", "el"], [1, "el", "le"], [1, "al", "el"], [1, "oo", "u"], [1, "ue", "ew"], [1, "ew", "ue"],
+  [1, "dge", "ge"], [1, "ge", "dge"], [1, "ch", "tch"], [1, "tch", "ch"], [1, "c", "ck"], [1, "ci", "si"], [1, "ce", "se"], [1, "se", "ce"],
+  [1, "sc", "s"], [1, "s", "ss"], [1, "ss", "s"], [1, "x", "ks"], [1, "qu", "kw"], [1, "a", "u"], [1, "u", "a"], [1, "i", "ee"], [1, "ee", "i"],
+  // 2: other sound-alikes
+  [2, "c", "k"], [2, "k", "c"], [2, "y", "i"], [2, "i", "y"], [2, "o", "oa"], [2, "oa", "o"], [2, "j", "g"], [2, "g", "j"], [2, "sh", "ch"], [2, "th", "t"], [2, "w", "wh"]
+];
+function misspellings(word) {
+  const w = word, found = new Map();
+  const add = (s, score) => { if (s && s !== w && !/([a-z])\1\1/.test(s) && /[a-z]/.test(s) && (!found.has(s) || found.get(s) > score)) found.set(s, score); };
+  SWAPS.forEach(([score, a, b]) => {
+    let i = w.indexOf(a);
+    while (i >= 0) { if (i > 0 || a.length > 1) add(w.slice(0, i) + b + w.slice(i + a.length), score); i = w.indexOf(a, i + 1); }
+  });
+  for (let i = 1; i < w.length; i++) {
+    const c = w[i], prev = w[i - 1];
+    if (!/[a-z]/.test(c) || !/[a-z]/.test(prev)) continue;
+    if (c === prev) add(w.slice(0, i) + w.slice(i + 1), 1);                                   // missing double letter
+    else if (!VOWELS.includes(c) && "bdfglmnprstz".includes(c) && VOWELS.includes(prev)) add(w.slice(0, i) + c + w.slice(i), 1); // extra double letter
+    if (VOWELS.includes(c)) add(w.slice(0, i) + ({ a: "e", e: "i", i: "e", o: "u", u: "o" }[c]) + w.slice(i + 1), 2); // wrong vowel
+    if (VOWELS.includes(c) && VOWELS.includes(prev)) add(w.slice(0, i - 1) + c + prev + w.slice(i + 1), 1); // swapped vowels (recieve)
+  }
+  if (/[^aeiou]e$/.test(w) && w.length > 3) add(w.slice(0, -1), 1);                             // forgotten silent e
+  else if (/[bdgklmnprt]$/.test(w) && /[aeiou][bdgklmnprt]$/.test(w)) add(w + "e", 2);
+  for (let i = 2; i < w.length - 1; i++)                                                         // swapped letters in the middle
+    if (/[a-z]/.test(w[i]) && /[a-z]/.test(w[i + 1]) && w[i] !== w[i + 1]) add(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2), 3);
+  const us = usVariants(w);
+  return [...found].filter(([s]) => !EN_SET.has(norm(s)) && !us.has(s) && s.replace(/[^a-z]/g, "").length >= 2);
+}
+function rand(n) { return Math.floor(Math.random() * n); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pickWrongSpellings(en, n) {
+  // Misspell one word of the phrase (longer words first). Prefer the most believable mistakes, mixed at random.
+  const parts = en.split(/(\s+)/);
+  const order = parts.map((p, i) => i).filter(i => parts[i].trim().length > 1).sort((a, b) => parts[b].length - parts[a].length);
+  let cands = [];
+  for (const idx of order) {
+    const t = parts[idx], cap = t[0] !== t[0].toLowerCase();
+    misspellings(t.toLowerCase()).forEach(([m, sc]) => {
+      const mm = cap ? m[0].toUpperCase() + m.slice(1) : m;
+      cands.push([parts.map((p, i) => i === idx ? mm : p).join(""), sc + (idx === order[0] ? 0 : 1)]);
+    });
+    if (cands.filter(c => c[1] <= 2).length >= n * 2) break;
+  }
+  cands = shuffle(cands).sort((a, b) => a[1] - b[1]);
+  const res = [];
+  for (const [c] of cands) { if (!res.includes(c) && c !== en) res.push(c); if (res.length >= n) break; }
+  return shuffle(res);
+}
+
+/* ---------- Device voice ---------- */
+const synth = window.speechSynthesis;
+let voices = [];
+function loadVoices() { voices = synth ? synth.getVoices().filter(v => /^en[-_]/i.test(v.lang)) : []; }
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+function pickVoice() {
+  const want = state.accent === "us" ? /en[-_]US/i : /en[-_]GB/i;
+  return voices.find(v => want.test(v.lang) && /natural|google|online/i.test(v.name)) || voices.find(v => want.test(v.lang)) || voices[0] || null;
+}
+function speak(text) {
+  if (!synth) return false;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g, ""));
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = state.accent === "us" ? "en-US" : "en-GB";
+  u.rate = 0.85;
+  synth.speak(u);
+  return true;
+}
+
+/* ---------- Settings ---------- */
+const EXERCISES = [
+  { id: "spell", name: "Pick the spelling", desc: "See a Czech word. Choose the English word with the right spelling.", cz: true },
+  { id: "meaning", name: "What does it mean?", desc: "See an English word. Choose the Czech meaning." },
+  { id: "type", name: "Type the word", desc: "See a Czech word. Type it in English." },
+  { id: "listen", name: "Listen and type", desc: "Hear an English word. Type what you hear.", voice: true },
+  { id: "listenpick", name: "Listen and choose", desc: "Hear an English word. Choose its Czech meaning.", voice: true },
+  { id: "spot", name: "Spot the mistake", desc: "Four English words: one is spelled wrong. Find it." }
+];
+const state = Object.assign({ levels: ["p1"], units: [], ex: "spell", size: 10, accent: "uk" }, store.get("ww-settings", {}));
+state.levels = state.levels.filter(id => LEVELS.some(l => l.id === id));
+if (!state.levels.length && LEVELS.length) state.levels = [LEVELS[0].id];
+const save = () => store.set("ww-settings", { levels: state.levels, units: state.units, ex: state.ex, size: state.size, accent: state.accent });
+
+function pool() {
+  const lv = LEVELS.filter(l => state.levels.includes(l.id));
+  let words = [];
+  lv.forEach(l => {
+    const chosen = l.units.filter(u => state.units.includes(u.id));
+    (chosen.length ? chosen : l.units).forEach(u => words.push(...u.words));
+  });
+  return words;
+}
+
+/* ---------- Home ---------- */
+function home() {
+  if (synth) synth.cancel();
+  const app = $("#app");
+  const p = pool();
+  app.innerHTML = `
+    <div class="tabs"><button class="chip" aria-pressed="true">Practise</button><button class="chip" id="to-list" aria-pressed="false">Word lists</button></div>
+    <section class="step">
+      <div class="step-title"><span class="step-num">1</span><h2>Choose your levels</h2></div>
+      <div class="row" id="lvls">${LEVELS.map(l => `<button class="chip" data-l="${l.id}" aria-pressed="${state.levels.includes(l.id)}">${esc(l.title)}<span class="n">${l.words.length}</span></button>`).join("")}</div>
+      <details class="units" id="units" ${state.units.length ? "open" : ""}><summary>Only some units${state.units.length ? ` (${state.units.length} chosen)` : ""}</summary>
+        ${LEVELS.filter(l => state.levels.includes(l.id)).map(l => `<div class="unit-group"><h3>${esc(l.title)}</h3><div class="row">${l.units.map(u => `<button class="chip unit" data-u="${u.id}" aria-pressed="${state.units.includes(u.id)}">${esc(u.name)}</button>`).join("")}</div></div>`).join("")}
+        <p class="muted small">No unit chosen = all units of that level.${state.units.length ? ` <button class="linkish" id="clear-units">Clear</button>` : ""}</p>
+      </details>
+      <p class="muted small" style="margin:10px 0 0">${p.length} words to practise.</p>
+    </section>
+    <section class="step">
+      <div class="step-title"><span class="step-num">2</span><h2>Choose an exercise</h2></div>
+      <div class="ex-grid">${EXERCISES.map(e => `<button class="ex" data-e="${e.id}" aria-pressed="${state.ex === e.id}"><b>${esc(e.name)}</b><span>${esc(e.desc)}</span></button>`).join("")}</div>
+      <div class="row" style="margin-top:12px" id="accent-row" ${EXERCISES.find(e => e.id === state.ex).voice ? "" : "hidden"}>
+        <span class="label">Voice</span>
+        <button class="chip" data-a="uk" aria-pressed="${state.accent === "uk"}">British</button>
+        <button class="chip" data-a="us" aria-pressed="${state.accent === "us"}">American</button>
+        ${synth ? "" : `<span class="warn">This browser has no English voice. Try Chrome or Edge.</span>`}
+      </div>
+    </section>
+    <section class="step">
+      <div class="step-title"><span class="step-num">3</span><h2>How many words?</h2></div>
+      <div class="row" id="sizes">
+        ${[[10, "A set of 10"], [20, "A set of 20"], [0, "One by one (no end)"]].map(([n, t]) => `<button class="chip" data-s="${n}" aria-pressed="${state.size === n}">${t}</button>`).join("")}
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn primary big" id="go" ${p.length < 4 ? "disabled" : ""}>Start</button>${p.length < 4 ? `<span class="muted small">Choose a level first.</span>` : ""}</div>
+    </section>`;
+  $("#to-list").onclick = () => wordList();
+  app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
+    const id = b.dataset.l;
+    state.levels = state.levels.includes(id) ? state.levels.filter(x => x !== id) : [...state.levels, id];
+    state.levels.sort();
+    state.units = state.units.filter(u => state.levels.includes(u.split("-")[0]));
+    save(); home();
+  });
+  app.querySelectorAll("[data-u]").forEach(b => b.onclick = () => {
+    const id = b.dataset.u;
+    state.units = state.units.includes(id) ? state.units.filter(x => x !== id) : [...state.units, id];
+    save(); home(); $("#units").open = true;
+  });
+  const cu = $("#clear-units"); if (cu) cu.onclick = () => { state.units = []; save(); home(); };
+  app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { state.ex = b.dataset.e; save(); home(); });
+  app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { state.accent = b.dataset.a; save(); home(); speak("Hello"); });
+  app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { state.size = +b.dataset.s; save(); home(); });
+  $("#go").onclick = () => start();
+}
+
+/* ---------- Word lists ---------- */
+function wordList(q = "") {
+  if (synth) synth.cancel();
+  const app = $("#app");
+  app.innerHTML = `
+    <div class="tabs"><button class="chip" id="to-home" aria-pressed="false">Practise</button><button class="chip" aria-pressed="true">Word lists</button></div>
+    <section class="step">
+      <input class="search" id="q" type="search" placeholder="Search in English or Czech" value="${esc(q)}" autocomplete="off" spellcheck="false">
+      <div class="row" style="margin-top:10px">${LEVELS.map(l => `<a class="chip" href="#wl-${l.id}" style="text-decoration:none;color:inherit">${esc(l.title)}</a>`).join("")}</div>
+      <div class="wl" id="wl"></div>
+    </section>`;
+  $("#to-home").onclick = () => home();
+  const draw = () => {
+    const k = norm($("#q").value);
+    let html = "";
+    LEVELS.forEach(l => {
+      let lh = "";
+      l.units.forEach(u => {
+        const ws = u.words.filter(w => !k || norm(w.en).includes(k) || norm(w.cz).includes(k));
+        if (!ws.length) return;
+        lh += `<h3>${esc(u.name)}</h3><table>${ws.map(w => `<tr><td class="sp"><button class="say mini" data-say="${w.idx}" aria-label="Listen">${ICON.speak}</button></td><td class="en">${esc(w.en)}</td><td>${esc(w.cz)}</td></tr>`).join("")}</table>`;
+      });
+      if (lh) html += `<h2 class="lvl-title" id="wl-${l.id}">${esc(l.title)}</h2>` + lh;
+    });
+    $("#wl").innerHTML = html || `<p class="muted">No words found.</p>`;
+  };
+  draw();
+  $("#q").oninput = draw;
+  $("#wl").onclick = e => { const b = e.target.closest("[data-say]"); if (b) speak(ALL[+b.dataset.say].en); };
+}
+
+/* ---------- Practice ---------- */
+let run = null;
+function start(words) {
+  const p = words || pool();
+  const ex = EXERCISES.find(e => e.id === state.ex);
+  run = { ex, all: p, queue: shuffle(p), size: words ? words.length : state.size, n: 0, right: 0, wrong: [], current: null, answered: false, firstTry: true };
+  next();
+}
+function drawWord() {
+  if (!run.queue.length) run.queue = shuffle(run.all);
+  return run.queue.pop();
+}
+function frame(inner) {
+  const total = run.size;
+  $("#app").innerHTML = `
+    <button class="back" id="back">${ICON.back} Change settings</button>
+    <div class="topline"><span>${esc(run.ex.name)} · ${esc([...new Set(run.all.map(w => w.lvlTitle))].join(", "))}</span>
+      <span>${total ? `Word ${Math.min(run.n, total)} of ${total}` : `Words: ${run.n - 1}`} · Right: ${run.right}</span></div>
+    ${total ? `<div class="bar"><i style="width:${(run.n - 1) / total * 100}%"></i></div>` : ""}
+    <div class="card" id="card">${inner}</div>
+    ${total ? "" : `<div class="nextrow" style="margin-top:14px"><button class="btn" id="stop">Finish</button></div>`}`;
+  $("#back").onclick = () => home();
+  const st = $("#stop"); if (st) st.onclick = () => finish();
+}
+function next() {
+  if (run.timer) { clearTimeout(run.timer); run.timer = null; }
+  if (run.size && run.n >= run.size) return finish();
+  run.n++;
+  run.answered = false; run.firstTry = true;
+  const w = drawWord();
+  run.current = w;
+  ({ spell: qSpell, meaning: qMeaning, type: qType, listen: qListen, listenpick: qListenPick, spot: qSpot })[run.ex.id](w);
+}
+function others(w, n, key) {
+  // Other words (prefer the same level) with a different answer.
+  const seen = new Set([norm(w[key])]);
+  const same = shuffle(run.all.filter(x => x.lvl === w.lvl)), rest = shuffle(ALL);
+  const res = [];
+  for (const x of [...same, ...rest]) {
+    const k = norm(x[key]);
+    if (seen.has(k)) continue;
+    seen.add(k); res.push(x);
+    if (res.length >= n) break;
+  }
+  return res;
+}
+function mark(ok, w) {
+  if (run.answered) return;
+  run.answered = true;
+  if (ok && run.firstTry) run.right++;
+  if (!ok || !run.firstTry) { if (!run.wrong.includes(w)) run.wrong.push(w); }
+  const tl = $(".topline span:last-child");
+  if (tl) tl.textContent = `${run.size ? `Word ${run.n} of ${run.size}` : `Words: ${run.n}`} · Right: ${run.right}`;
+  const bar = $(".bar i"); if (bar) bar.style.width = (run.n / run.size * 100) + "%";
+}
+function nextButton(autoMs) {
+  const row = $("#nextrow");
+  row.innerHTML = `${synth ? `<button class="btn" id="hear">${ICON.speak} Hear it</button>` : ""}<button class="btn primary" id="next">${run.size && run.n >= run.size ? "See my score" : "Next"}</button>`;
+  const h = $("#hear"); if (h) h.onclick = () => speak(run.current.en);
+  $("#next").onclick = () => next();
+  $("#next").focus();
+  if (autoMs) run.timer = setTimeout(() => { if (run && $("#next")) next(); }, autoMs);
+}
+function choiceCard(ask, options, correctIdx, optClass, after) {
+  frame(`${ask}<div class="opts">${options.map((o, i) => `<button class="opt ${optClass}" data-i="${i}">${o}</button>`).join("")}</div>
+    <div class="feedback" id="fb"></div><div class="nextrow" id="nextrow"></div>`);
+  const btns = [...document.querySelectorAll(".opt")];
+  btns.forEach(b => b.onclick = () => {
+    if (run.answered) return;
+    const i = +b.dataset.i;
+    if (i === correctIdx) {
+      b.classList.add("right");
+      mark(run.firstTry, run.current);
+      btns.forEach(x => x.disabled = true);
+      $("#fb").innerHTML = run.firstTry ? `<span class="ok">Well done!</span>` : `<span class="ok">That's it.</span>`;
+      if (after) after(true);
+      nextButton(run.firstTry ? 1100 : 0);
+    } else {
+      b.classList.add("wrong"); b.disabled = true;
+      run.firstTry = false;
+      $("#fb").innerHTML = `<span class="no">Not this one. Try again.</span>`;
+    }
+  });
+}
+function askBlock(what, word, note) {
+  return `<div class="ask"><span class="what">${what}</span><span class="word">${word}</span>${note ? `<span class="note">${note}</span>` : ""}</div>`;
+}
+function qSpell(w) {
+  const wrongs = pickWrongSpellings(w.en, 3);
+  if (wrongs.length < 3) return qMeaningFallback(w);
+  const opts = shuffle([w.en, ...wrongs]);
+  choiceCard(askBlock("How do you spell it in English?", esc(w.cz)), opts.map(esc), opts.indexOf(w.en), "en", () => speak(w.en));
+}
+function qMeaningFallback(w) { // very short words: choose the English word instead
+  const opts = shuffle([w, ...others(w, 3, "en")]);
+  choiceCard(askBlock("Which English word is it?", esc(w.cz)), opts.map(o => esc(o.en)), opts.indexOf(w), "en", () => speak(w.en));
+}
+function qMeaning(w) {
+  const opts = shuffle([w, ...others(w, 3, "cz")]);
+  choiceCard(askBlock("What does it mean?", esc(w.en), synth ? `<button class="linkish" id="say1">Hear it</button>` : ""), opts.map(o => esc(o.cz)), opts.indexOf(w), "");
+  const s = $("#say1"); if (s) s.onclick = () => speak(w.en);
+}
+function qListenPick(w) {
+  const opts = shuffle([w, ...others(w, 3, "cz")]);
+  choiceCard(`<div class="ask"><span class="what">Listen. What does it mean?</span><button class="say" id="say1" aria-label="Play the word">${ICON.speak}</button></div>`,
+    opts.map(o => esc(o.cz)), opts.indexOf(w), "", () => { $("#fb").innerHTML += ` <span class="ans">${esc(w.en)}</span>`; });
+  $("#say1").onclick = () => speak(w.en);
+  setTimeout(() => speak(w.en), 250);
+}
+function qSpot() {
+  const words = shuffle(run.all.filter(x => x.en.length >= 4)).slice(0, 12);
+  let bad = null, wrongSp = null;
+  for (const x of words) { const m = pickWrongSpellings(x.en, 1); if (m.length) { bad = x; wrongSp = m[0]; break; } }
+  if (!bad) return qSpell(run.current);
+  run.current = bad;
+  const fine = others(bad, 3, "en");
+  const opts = shuffle([{ w: bad, text: wrongSp, bad: true }, ...fine.map(f => ({ w: f, text: f.en }))]);
+  frame(`<div class="ask"><span class="what">Find the word that is spelled wrong</span></div>
+    <div class="opts">${opts.map((o, i) => `<button class="opt en" data-i="${i}">${esc(o.text)}</button>`).join("")}</div>
+    <div class="feedback" id="fb"></div><div class="nextrow" id="nextrow"></div>`);
+  const btns = [...document.querySelectorAll(".opt")];
+  const reveal = () => btns.forEach((b, i) => { const o = opts[i]; b.disabled = true; b.innerHTML = `${esc(o.text)}<span class="sub">${esc(o.w.cz)}</span>`; if (o.bad) b.classList.add("wrong"); });
+  btns.forEach(b => b.onclick = () => {
+    const o = opts[+b.dataset.i];
+    if (o.bad) {
+      mark(run.firstTry, bad);
+      reveal();
+      $("#fb").innerHTML = `${run.firstTry ? `<span class="ok">Yes!</span>` : ""} The right spelling is <span class="ans">${esc(bad.en)}</span>`;
+      nextButton(0);
+    } else {
+      run.firstTry = false; b.classList.add("right"); b.disabled = true;
+      b.innerHTML = `${esc(o.text)}<span class="sub">${esc(o.w.cz)} · spelled right</span>`;
+      $("#fb").innerHTML = `<span class="no">This one is spelled right. Try again.</span>`;
+    }
+  });
+}
+function typeCard(w, ask, listen) {
+  frame(`${ask}
+    <div class="typebox"><input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" aria-label="Your answer"><button class="btn primary" id="check">Check</button></div>
+    <div class="helpers"><button class="linkish" id="hint">Show a letter</button><button class="linkish" id="giveup">Show the answer</button></div>
+    <div class="feedback" id="fb"></div><div class="nextrow" id="nextrow"></div>`);
+  const inp = $("#ans");
+  let hints = 0;
+  inp.focus();
+  inp.onpaste = e => e.preventDefault();
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); run.answered ? $("#next") && $("#next").click() : check(); } };
+  $("#check").onclick = () => check();
+  $("#hint").onclick = () => {
+    run.firstTry = false; hints++;
+    const shown = w.en.slice(0, hints);
+    $("#fb").innerHTML = `<span class="muted">It starts with:</span> <span class="ans">${esc(shown)}</span> <span class="muted">(${w.en.replace(/[^a-zA-Z]/g, "").length} letters)</span>`;
+    inp.focus();
+  };
+  $("#giveup").onclick = () => {
+    run.firstTry = false; mark(false, w);
+    inp.disabled = true;
+    $("#fb").innerHTML = `The answer is <span class="ans">${esc(w.en)}</span>${listen ? ` <span class="muted">(${esc(w.cz)})</span>` : ""}`;
+    speak(w.en);
+    $(".helpers").hidden = true; $("#check").hidden = true;
+    nextButton(0);
+  };
+  function check() {
+    const got = norm(inp.value);
+    if (!got) { inp.focus(); return; }
+    const target = norm(w.en);
+    const okWords = new Set([target]);
+    if (!listen) (CZ_INDEX[norm(w.cz)] || []).forEach(x => okWords.add(norm(x.en)));  // another word with the same Czech meaning is fine too
+    // Long and short forms, and "the/a" at the start, don't matter.
+    const strip = s => s.replace(/^(the|a|an|to) /, "");
+    let ok = [...okWords].some(t => t === got || strip(t) === strip(got));
+    let usNote = false;
+    if (!ok && [...usVariants(target)].some(v => norm(v) === got)) { ok = true; usNote = true; }
+    if (ok) {
+      inp.classList.remove("no"); inp.classList.add("ok"); inp.disabled = true;
+      mark(true, w);
+      $(".helpers").hidden = true; $("#check").hidden = true;
+      $("#fb").innerHTML = `<span class="ok">${run.firstTry ? "Well done!" : "That's it."}</span>` +
+        (usNote ? ` <span class="muted">That's the American spelling. In British English: <b>${esc(w.en)}</b></span>` :
+         norm(got) !== target && strip(target) !== strip(got) ? ` <span class="muted">We were looking for <b>${esc(w.en)}</b>.</span>` : "") +
+        (listen ? ` <span class="muted">(${esc(w.cz)})</span>` : "");
+      speak(w.en);
+      nextButton(run.firstTry && !usNote ? 1300 : 0);
+    } else {
+      run.firstTry = false;
+      inp.classList.add("no");
+      $("#fb").innerHTML = `<span class="no">Not yet.</span> ${diffHint(inp.value.trim(), w.en)}`;
+      inp.focus(); inp.select();
+    }
+  }
+}
+function diffHint(typed, target) {
+  // Show which letters are already right (from the start), so students see where the mistake is.
+  const a = norm(typed), b = norm(target);
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (i === 0) return `<span class="muted">Try again.</span>`;
+  return `<span class="muted">The start is right:</span> <b>${esc(typed.slice(0, i))}</b><span class="d-bad">${esc(typed.slice(i, i + 1) || "…")}</span>`;
+}
+function qType(w) {
+  typeCard(w, askBlock("Type it in English", esc(w.cz)), false);
+}
+function qListen(w) {
+  typeCard(w, `<div class="ask"><span class="what">Listen and type the English word</span><button class="say" id="say1" aria-label="Play the word">${ICON.speak}</button></div>`, true);
+  $("#say1").onclick = () => { speak(w.en); $("#ans").focus(); };
+  setTimeout(() => speak(w.en), 250);
+}
+function finish() {
+  if (run.timer) clearTimeout(run.timer);
+  const total = run.size ? run.size : run.n - (run.answered ? 0 : 1);
+  const wrong = run.wrong.slice();
+  $("#app").innerHTML = `
+    <button class="back" id="back">${ICON.back} Change settings</button>
+    <div class="card done">
+      <h2>${total ? (run.right === total ? "Perfect!" : run.right >= total * 0.7 ? "Good job!" : "Keep practising!") : "See you soon!"}</h2>
+      ${total ? `<div class="big-score">${run.right} / ${total}</div><p class="muted" style="margin:0">right on the first try</p>` : ""}
+      ${wrong.length ? `<p style="margin:0">Words to practise again:</p><table class="mistakes">${wrong.map(w => `<tr><td>${esc(w.en)}</td><td>${esc(w.cz)}</td></tr>`).join("")}</table>` : ""}
+      <div class="nextrow">
+        ${wrong.length ? `<button class="btn primary" id="again-wrong">Practise these words</button>` : ""}
+        <button class="btn ${wrong.length ? "" : "primary"}" id="again">New set</button>
+      </div>
+    </div>`;
+  $("#back").onclick = () => home();
+  $("#again").onclick = () => start();
+  const aw = $("#again-wrong"); if (aw) aw.onclick = () => start(wrong);
+}
+
+$("#counts").textContent = `${ALL.length} words in ${LEVELS.length} levels.`;
+home();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Word Warm-up – guide for teachers
+
+A vocabulary warm-up for students aged 12 to 15. Students choose one or more levels (Project 1 to 4), an exercise and a set of 10, 20 or "one by one". Nothing is saved or sent anywhere.
+
+## Exercises
+- **Pick the spelling** – a Czech word, four English spellings, one is right.
+- **What does it mean?** – an English word, four Czech meanings.
+- **Type the word** – a Czech word, type it in English. Capitals, accents and the kind of apostrophe don't matter. American spellings are accepted with a note.
+- **Listen and type** / **Listen and choose** – the device's own English voice (British or American) says the word.
+- **Spot the mistake** – four English words, one is spelled wrong.
+- **Word lists** tab – all words by level and unit, with search and a listen button.
+
+## Changing the words
+All words are in `words.js`. One word per line:
+
+    english word = český překlad
+
+Lines starting with `##` are unit names. Each word should appear only once, in the first Project where it appears (if it appears twice, the site uses only the first one). Text in brackets in Czech, like `(jízdní)`, is a hint for students.
+
+To edit on GitHub: open `words.js`, click the pencil, change the lines, click **Commit changes**. The site updates in a minute or two.
+
+## Publishing (once)
+Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, folder `/ (root)` → Save. The site appears at https://komenskeho288.github.io/English_Vocabulary/
+
+## Sources
+Word choice follows the Oxford *Project* textbooks (4th edition; Project 1 also the Czech Project 1 word list). Only the word lists are used, never texts or exercises. Czech translations were written for this site.
