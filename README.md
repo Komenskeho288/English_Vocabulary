@@ -8,6 +8,8 @@ A vocabulary warm-up for students aged 12 to 15. Students choose one or more lev
 - **Type the word** – a Czech word, type it in English. Capitals, accents and the kind of apostrophe don't matter. American spellings are accepted with a note.
 - **Listen and type** / **Listen and choose** – the device's own English voice (British or American) says the word.
 - **Spot the mistake** – four English words, one is spelled wrong.
+- **Synonyms and opposites** – an English word; choose the word that means the same or the opposite (words from `thesaurus.js`, by level).
+- **Synonyms & opposites** tab – the whole list to browse and search.
 - **Word lists** tab – all words by level and unit, with search and a listen button.
 
 ## Changing the words
@@ -18,6 +20,13 @@ All words are in `words.js`. One word per line:
 Lines starting with `##` are unit names. Each word should appear only once, in the first level where it appears (if it appears twice, the site uses only the first one). Text in brackets in Czech, like `(jízdní)`, is a hint for students.
 
 To edit on GitHub: open `words.js`, click the pencil, change the lines, click **Commit changes**. The site updates in a minute or two.
+
+## Changing the synonyms and opposites
+They are in `thesaurus.js`, one line per word:
+
+    big = large, huge | small, tiny
+
+Left of `|` = words that mean the same, right = opposites. Either side can be empty. `## Level 2` starts the words for Level 2.
 
 ## Publishing (once)
 Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, folder `/ (root)` → Save. The site appears at https://komenskeho288.github.io/English_Vocabulary/

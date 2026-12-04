@@ -146,6 +146,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 0.8rem; }
 
 <!-- The words live in words.js. Edit that file to add or change words. -->
 <script src="words.js"></script>
+<script src="thesaurus.js"></script>
 <script>
 /* You don't need to change anything in this file. Words are in words.js. */
 const $ = (s, el = document) => el.querySelector(s);
@@ -191,6 +192,29 @@ const norm = s => String(s).replace(APOS, "'").normalize("NFD").replace(/[̀-ͯ]
 const CZ_INDEX = {};
 ALL.forEach(w => { const k = norm(w.cz); (CZ_INDEX[k] = CZ_INDEX[k] || []).push(w); });
 const EN_SET = new Set(ALL.map(w => norm(w.en)));
+
+/* Synonyms and opposites (thesaurus.js): "word = same, same | opposite, opposite", grouped by "## Level N". */
+const THES = [];
+(function () {
+  if (typeof THESAURUS === "undefined") return;
+  let lv = LEVELS[0] && LEVELS[0].id;
+  THESAURUS.split("\n").forEach(line => {
+    line = line.trim();
+    if (!line) return;
+    const m = line.match(/^##\s*Level\s*(\d+)/i);
+    if (m) { lv = "p" + m[1]; return; }
+    const i = line.indexOf("="); if (i < 0) return;
+    const en = line.slice(0, i).trim();
+    const [a, b = ""] = line.slice(i + 1).split("|");
+    const list = t => t.split(",").map(x => x.trim()).filter(Boolean);
+    const syn = list(a), opp = list(b);
+    if (!en || (!syn.length && !opp.length)) return;
+    const L = LEVELS.find(l => l.id === lv) || LEVELS[LEVELS.length - 1];
+    const known = ALL.find(w => norm(w.en) === norm(en));
+    THES.push({ en, syn, opp, lvl: L.id, lvlTitle: L.title, czOf: known ? known.cz : "",
+      cz: [syn.length ? "= " + syn.join(", ") : "", opp.length ? "≠ " + opp.join(", ") : ""].filter(Boolean).join("   ") });
+  });
+})();
 
 /* American spellings: accepted when typing (with a note), never used as "wrong" options. */
 function usVariants(word) {
@@ -287,7 +311,8 @@ const EXERCISES = [
   { id: "type", name: "Type the word", desc: "See a Czech word. Type it in English." },
   { id: "listen", name: "Listen and type", desc: "Hear an English word. Type what you hear.", voice: true },
   { id: "listenpick", name: "Listen and choose", desc: "Hear an English word. Choose its Czech meaning.", voice: true },
-  { id: "spot", name: "Spot the mistake", desc: "Four English words: one is spelled wrong. Find it." }
+  { id: "spot", name: "Spot the mistake", desc: "Four English words: one is spelled wrong. Find it." },
+  { id: "thes", name: "Synonyms and opposites", desc: "See an English word. Choose the word that means the same, or the opposite." }
 ];
 const state = Object.assign({ levels: ["p1"], units: [], ex: "spell", size: 10, accent: "uk" }, store.get("ww-settings", {}));
 state.levels = state.levels.filter(id => LEVELS.some(l => l.id === id));
@@ -295,6 +320,7 @@ if (!state.levels.length && LEVELS.length) state.levels = [LEVELS[0].id];
 const save = () => store.set("ww-settings", { levels: state.levels, units: state.units, ex: state.ex, size: state.size, accent: state.accent });
 
 function pool() {
+  if (state.ex === "thes") return THES.filter(t => state.levels.includes(t.lvl));
   const lv = LEVELS.filter(l => state.levels.includes(l.id));
   let words = [];
   lv.forEach(l => {
@@ -304,13 +330,19 @@ function pool() {
   return words;
 }
 
+function tabs(which) {
+  return `<div class="tabs">${[["home", "Practise"], ["list", "Word lists"], ["thes", "Synonyms & opposites"]].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${which === k}">${t}</button>`).join("")}</div>`;
+}
+function bindTabs() {
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => ({ home, list: () => wordList(), thes: () => thesList() })[b.dataset.tab]());
+}
 /* ---------- Home ---------- */
 function home() {
   if (synth) synth.cancel();
   const app = $("#app");
   const p = pool();
   app.innerHTML = `
-    <div class="tabs"><button class="chip" aria-pressed="true">Practise</button><button class="chip" id="to-list" aria-pressed="false">Word lists</button></div>
+    ${tabs("home")}
     <section class="step">
       <div class="step-title"><span class="step-num">1</span><h2>Choose your levels</h2></div>
       <div class="row" id="lvls">${LEVELS.map(l => `<button class="chip" data-l="${l.id}" aria-pressed="${state.levels.includes(l.id)}">${esc(l.title)}<span class="n">${l.words.length}</span></button>`).join("")}</div>
@@ -318,7 +350,7 @@ function home() {
         ${LEVELS.filter(l => state.levels.includes(l.id)).map(l => `<div class="unit-group"><h3>${esc(l.title)}</h3><div class="row">${l.units.map(u => `<button class="chip unit" data-u="${u.id}" aria-pressed="${state.units.includes(u.id)}">${esc(u.name)}<span class="n">${u.words.length}</span></button>`).join("")}</div></div>`).join("")}
         <p class="muted small">No unit chosen = all units of that level.${state.units.length ? ` <button class="linkish" id="clear-units">Clear</button>` : ""}</p>
       </details>
-      <p class="muted small" style="margin:10px 0 0">${p.length} words to practise.</p>
+      <p class="muted small" style="margin:10px 0 0">${state.ex === "thes" ? `${p.length} word groups to practise (units don't apply to this exercise).` : `${p.length} words to practise.`}</p>
     </section>
     <section class="step">
       <div class="step-title"><span class="step-num">2</span><h2>Choose an exercise</h2></div>
@@ -333,14 +365,14 @@ function home() {
     <section class="step">
       <div class="step-title"><span class="step-num">3</span><h2>How many words?</h2></div>
       <div class="row" id="sizes">
-        ${[[10, "10 words"], [20, "20 words"], [-1, `All ${p.length} words`], [0, "One by one (no end)"]].map(([n, t]) => `<button class="chip" data-s="${n}" aria-pressed="${state.size === n}">${t}</button>`).join("")}
+        ${[[10, "10 words"], [20, "20 words"], [-1, `All ${p.length} ${state.ex === "thes" ? "groups" : "words"}`], [0, "One by one (no end)"]].map(([n, t]) => `<button class="chip" data-s="${n}" aria-pressed="${state.size === n}">${t}</button>`).join("")}
         <label class="chip" style="display:inline-flex;gap:6px;align-items:center" ${state.size > 0 && state.size !== 10 && state.size !== 20 ? 'aria-pressed="true"' : ""}>Other number:
           <input id="own-size" type="number" min="1" max="${p.length}" inputmode="numeric" value="${state.size > 0 && state.size !== 10 && state.size !== 20 ? state.size : ""}" style="width:5.5em;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--surface)"></label>
       </div>
       <p class="muted small" style="margin:8px 0 0">Each word comes only once in a set, in random order. The score is out of the number you choose.</p>
       <div class="row" style="margin-top:18px"><button class="btn primary big" id="go" ${p.length < 4 ? "disabled" : ""}>Start</button>${p.length < 4 ? `<span class="muted small">Choose a level first.</span>` : ""}</div>
     </section>`;
-  $("#to-list").onclick = () => wordList();
+  bindTabs();
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
     const id = b.dataset.l;
     state.levels = state.levels.includes(id) ? state.levels.filter(x => x !== id) : [...state.levels, id];
@@ -368,13 +400,13 @@ function wordList(q = "") {
   if (synth) synth.cancel();
   const app = $("#app");
   app.innerHTML = `
-    <div class="tabs"><button class="chip" id="to-home" aria-pressed="false">Practise</button><button class="chip" aria-pressed="true">Word lists</button></div>
+    ${tabs("list")}
     <section class="step">
       <input class="search" id="q" type="search" placeholder="Search in English or Czech" value="${esc(q)}" autocomplete="off" spellcheck="false">
       <div class="row" style="margin-top:10px">${LEVELS.map(l => `<a class="chip" href="#wl-${l.id}" style="text-decoration:none;color:inherit">${esc(l.title)}</a>`).join("")}</div>
       <div class="wl" id="wl"></div>
     </section>`;
-  $("#to-home").onclick = () => home();
+  bindTabs();
   const draw = () => {
     const k = norm($("#q").value);
     let html = "";
@@ -392,6 +424,30 @@ function wordList(q = "") {
   draw();
   $("#q").oninput = draw;
   $("#wl").onclick = e => { const b = e.target.closest("[data-say]"); if (b) speak(ALL[+b.dataset.say].en); };
+}
+
+function thesList(q = "") {
+  if (synth) synth.cancel();
+  $("#app").innerHTML = `${tabs("thes")}
+    <section class="step">
+      <p class="muted small" style="margin:0 0 10px">= means the same (synonyms) · ≠ means the opposite</p>
+      <input class="search" id="q" type="search" placeholder="Search" value="${esc(q)}" autocomplete="off" spellcheck="false">
+      <div class="wl" id="wl"></div>
+    </section>`;
+  bindTabs();
+  const draw = () => {
+    const k = norm($("#q").value);
+    let html = "";
+    LEVELS.forEach(l => {
+      const ts = THES.filter(t => t.lvl === l.id && (!k || norm(t.en + " " + t.syn.join(" ") + " " + t.opp.join(" ")).includes(k)));
+      if (!ts.length) return;
+      html += `<h2 class="lvl-title">${esc(l.title)}</h2><table>${ts.map(t => `<tr><td class="sp"><button class="say mini" data-say="${esc(t.en)}" aria-label="Listen">${ICON.speak}</button></td><td class="en">${esc(t.en)}${t.czOf ? `<span class="sub muted small" style="display:block;font-weight:400">${esc(t.czOf)}</span>` : ""}</td><td>${t.syn.length ? `<b>=</b> ${esc(t.syn.join(", "))}` : ""}${t.syn.length && t.opp.length ? "<br>" : ""}${t.opp.length ? `<b>≠</b> ${esc(t.opp.join(", "))}` : ""}</td></tr>`).join("")}</table>`;
+    });
+    $("#wl").innerHTML = html || `<p class="muted">No words found.</p>`;
+  };
+  draw();
+  $("#q").oninput = draw;
+  $("#wl").onclick = e => { const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say); };
 }
 
 /* ---------- Practice ---------- */
@@ -425,7 +481,7 @@ function next() {
   run.answered = false; run.firstTry = true;
   const w = drawWord();
   run.current = w;
-  ({ spell: qSpell, meaning: qMeaning, type: qType, listen: qListen, listenpick: qListenPick, spot: qSpot })[run.ex.id](w);
+  ({ spell: qSpell, meaning: qMeaning, type: qType, listen: qListen, listenpick: qListenPick, spot: qSpot, thes: qThes })[run.ex.id](w);
 }
 function others(w, n, key) {
   // Other words (prefer the same level) with a different answer.
@@ -591,6 +647,16 @@ function diffHint(typed, target) {
   let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
   if (i === 0) return `<span class="muted">Try again.</span>`;
   return `<span class="muted">The start is right:</span> <b>${esc(typed.slice(0, i))}</b><span class="d-bad">${esc(typed.slice(i, i + 1) || "…")}</span>`;
+}
+function qThes(t) {
+  const same = t.syn.length && (!t.opp.length || Math.random() < 0.5);
+  const right = shuffle(same ? t.syn : t.opp)[0];
+  const block = new Set([t.en, ...t.syn, ...t.opp].map(norm));
+  THES.forEach(x => { if ([x.en, ...x.syn, ...x.opp].map(norm).includes(norm(right)) && (same ? x.syn : x.opp).length) [x.en, ...(same ? x.syn : x.opp)].forEach(y => block.add(norm(y))); });
+  const cands = shuffle([...new Set(THES.filter(x => x.lvl <= t.lvl || state.levels.includes(x.lvl)).flatMap(x => [x.en, ...x.syn, ...x.opp]))]).filter(x => !block.has(norm(x)));
+  const opts = shuffle([right, ...cands.slice(0, 3)]);
+  choiceCard(askBlock(same ? "Which word means the <u>same</u>?" : "Which word is the <u>opposite</u>?", esc(t.en), t.czOf ? esc(t.czOf) : ""),
+    opts.map(esc), opts.indexOf(right), "en", () => { $("#fb").innerHTML += `<div class="muted small" style="margin-top:6px">${esc(t.en)}: ${esc(t.cz)}</div>`; });
 }
 function qType(w) {
   typeCard(w, askBlock("Type it in English", esc(w.cz)), false);
