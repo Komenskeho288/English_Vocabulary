@@ -315,7 +315,7 @@ function home() {
       <div class="step-title"><span class="step-num">1</span><h2>Choose your levels</h2></div>
       <div class="row" id="lvls">${LEVELS.map(l => `<button class="chip" data-l="${l.id}" aria-pressed="${state.levels.includes(l.id)}">${esc(l.title)}<span class="n">${l.words.length}</span></button>`).join("")}</div>
       <details class="units" id="units" ${state.units.length ? "open" : ""}><summary>Only some units${state.units.length ? ` (${state.units.length} chosen)` : ""}</summary>
-        ${LEVELS.filter(l => state.levels.includes(l.id)).map(l => `<div class="unit-group"><h3>${esc(l.title)}</h3><div class="row">${l.units.map(u => `<button class="chip unit" data-u="${u.id}" aria-pressed="${state.units.includes(u.id)}">${esc(u.name)}</button>`).join("")}</div></div>`).join("")}
+        ${LEVELS.filter(l => state.levels.includes(l.id)).map(l => `<div class="unit-group"><h3>${esc(l.title)}</h3><div class="row">${l.units.map(u => `<button class="chip unit" data-u="${u.id}" aria-pressed="${state.units.includes(u.id)}">${esc(u.name)}<span class="n">${u.words.length}</span></button>`).join("")}</div></div>`).join("")}
         <p class="muted small">No unit chosen = all units of that level.${state.units.length ? ` <button class="linkish" id="clear-units">Clear</button>` : ""}</p>
       </details>
       <p class="muted small" style="margin:10px 0 0">${p.length} words to practise.</p>
@@ -333,8 +333,11 @@ function home() {
     <section class="step">
       <div class="step-title"><span class="step-num">3</span><h2>How many words?</h2></div>
       <div class="row" id="sizes">
-        ${[[10, "A set of 10"], [20, "A set of 20"], [0, "One by one (no end)"]].map(([n, t]) => `<button class="chip" data-s="${n}" aria-pressed="${state.size === n}">${t}</button>`).join("")}
+        ${[[10, "10 words"], [20, "20 words"], [-1, `All ${p.length} words`], [0, "One by one (no end)"]].map(([n, t]) => `<button class="chip" data-s="${n}" aria-pressed="${state.size === n}">${t}</button>`).join("")}
+        <label class="chip" style="display:inline-flex;gap:6px;align-items:center" ${state.size > 0 && state.size !== 10 && state.size !== 20 ? 'aria-pressed="true"' : ""}>Other number:
+          <input id="own-size" type="number" min="1" max="${p.length}" inputmode="numeric" value="${state.size > 0 && state.size !== 10 && state.size !== 20 ? state.size : ""}" style="width:5.5em;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--surface)"></label>
       </div>
+      <p class="muted small" style="margin:8px 0 0">Each word comes only once in a set, in random order. The score is out of the number you choose.</p>
       <div class="row" style="margin-top:18px"><button class="btn primary big" id="go" ${p.length < 4 ? "disabled" : ""}>Start</button>${p.length < 4 ? `<span class="muted small">Choose a level first.</span>` : ""}</div>
     </section>`;
   $("#to-list").onclick = () => wordList();
@@ -354,6 +357,9 @@ function home() {
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { state.ex = b.dataset.e; save(); home(); });
   app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { state.accent = b.dataset.a; save(); home(); speak("Hello"); });
   app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { state.size = +b.dataset.s; save(); home(); });
+  const own = $("#own-size");
+  own.onchange = () => { const n = Math.floor(+own.value); if (n > 0) { state.size = n; save(); home(); } };
+  own.onkeydown = e => { if (e.key === "Enter") own.onchange(); };
   $("#go").onclick = () => start();
 }
 
@@ -393,7 +399,7 @@ let run = null;
 function start(words) {
   const p = words || pool();
   const ex = EXERCISES.find(e => e.id === state.ex);
-  run = { ex, all: p, queue: shuffle(p), size: words ? words.length : state.size, n: 0, right: 0, wrong: [], current: null, answered: false, firstTry: true };
+  run = { ex, all: p, queue: shuffle(p), size: words ? words.length : state.size < 0 ? p.length : Math.min(state.size, p.length), n: 0, right: 0, wrong: [], current: null, answered: false, firstTry: true };
   next();
 }
 function drawWord() {
@@ -498,7 +504,8 @@ function qListenPick(w) {
   setTimeout(() => speak(w.en), 250);
 }
 function qSpot() {
-  const words = shuffle(run.all.filter(x => x.en.length >= 4)).slice(0, 12);
+  // The word from the queue is the misspelled one, so "All words" really goes through every word.
+  const words = [run.current, ...shuffle(run.all.filter(x => x.en.length >= 4)).slice(0, 12)];
   let bad = null, wrongSp = null;
   for (const x of words) { const m = pickWrongSpellings(x.en, 1); if (m.length) { bad = x; wrongSp = m[0]; break; } }
   if (!bad) return qSpell(run.current);
