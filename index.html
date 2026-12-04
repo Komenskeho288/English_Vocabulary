@@ -330,7 +330,7 @@ const EXERCISES = [
   { id: "listen", name: "Listen and type", desc: "Hear an English word. Type what you hear.", voice: true },
   { id: "listenpick", name: "Listen and choose", desc: "Hear an English word. Choose its Czech meaning.", voice: true },
   { id: "spot", name: "Spot the mistake", desc: "Four English words: one is spelled wrong. Find it." },
-  { id: "verbs", name: "Irregular verbs", desc: "See a verb. Type its past simple and past participle (go – went – gone)." },
+  { id: "verbs", name: "Irregular verbs", desc: "You get the Czech, the infinitive, the past simple or the past participle. Type the other forms (go – went – gone)." },
   { id: "thes", name: "Synonyms and opposites", desc: "See an English word. Choose the word that means the same, or the opposite." }
 ];
 const state = Object.assign({ levels: ["p1"], units: [], ex: "spell", size: 10, accent: "uk" }, store.get("ww-settings", {}));
@@ -702,41 +702,56 @@ function qThes(t) {
     opts.map(esc), opts.indexOf(right), "en", () => { $("#fb").innerHTML += `<div class="muted small" style="margin-top:6px">${esc(t.en)}: ${esc(t.cz)}</div>`; });
 }
 function qVerb(v) {
-  frame(`${askBlock("Type the past simple and the past participle", esc(v.en), esc(v.czOnly))}
-    <div class="typebox"><input id="ans1" type="text" placeholder="past simple" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-gramm="false" aria-label="Past simple"><input id="ans2" type="text" placeholder="past participle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-gramm="false" aria-label="Past participle"><button class="btn primary" id="check">Check</button></div>
+  // Each time the page gives one thing at random (the Czech word, the infinitive, the past simple or the past participle) and students type the rest.
+  const F = [["en", "infinitive"], ["past", "past simple"], ["pp", "past participle"]];
+  const mode = ["cz", "en", "past", "pp"][rand(4)];
+  const ask = F.filter(([k]) => k !== mode);
+  const shown = mode === "cz" ? esc(v.czOnly) : esc(v[mode].replace(/\//g, " / "));
+  const what = mode === "cz" ? "Type the three forms in English" : `This is the <u>${F.find(f => f[0] === mode)[1]}</u>. Type the other forms`;
+  frame(`${askBlock(what, shown, mode === "cz" ? "infinitive – past simple – past participle" : esc(v.czOnly))}
+    <div class="typebox">${ask.map(([k, label], i) => `<input id="ans${i}" data-k="${k}" type="text" placeholder="${label}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-gramm="false" aria-label="${label}">`).join("")}<button class="btn primary" id="check">Check</button></div>
     <div class="helpers"><button class="linkish" id="giveup">Show the answer</button></div>
     <div class="feedback" id="fb"></div><div class="nextrow" id="nextrow"></div>`);
-  const i1 = $("#ans1"), i2 = $("#ans2");
-  i1.focus();
-  [i1, i2].forEach(i => { i.onpaste = e => e.preventDefault(); });
-  i1.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); i2.focus(); } };
-  i2.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); run.answered ? $("#next") && $("#next").click() : check(); } };
+  const ins = [...document.querySelectorAll(".typebox input")];
+  ins[0].focus();
+  ins.forEach((inp, i) => {
+    inp.onpaste = e => e.preventDefault();
+    inp.onkeydown = e => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      if (run.answered) { const n = $("#next"); if (n) n.click(); }
+      else if (i < ins.length - 1 && !ins[i + 1].value.trim()) ins[i + 1].focus();
+      else check();
+    };
+  });
   const okForm = (typed, forms) => forms.split("/").some(f => norm(f) === norm(typed));
-  const done = (ok) => {
-    [i1, i2].forEach(i => i.disabled = true);
+  const full = `${v.en} – ${v.past} – ${v.pp}`;
+  const done = ok => {
+    ins.forEach(i => i.disabled = true);
     $(".helpers").hidden = true; $("#check").hidden = true;
     speak(`${v.en}, ${v.past.split("/")[0]}, ${v.pp.split("/")[0]}`);
     nextButton(ok && run.firstTry ? 1600 : 0);
   };
   $("#giveup").onclick = () => {
     run.firstTry = false; mark(false, v);
-    $("#fb").innerHTML = `The answer is <span class="ans">${esc(v.en)} – ${esc(v.past)} – ${esc(v.pp)}</span>`;
+    $("#fb").innerHTML = `The answer is <span class="ans">${esc(full)}</span> <span class="muted">(${esc(v.czOnly)})</span>`;
     done(false);
   };
   $("#check").onclick = () => check();
   function check() {
-    if (!i1.value.trim() || !i2.value.trim()) { (i1.value.trim() ? i2 : i1).focus(); return; }
-    const a = okForm(i1.value, v.past), b = okForm(i2.value, v.pp);
-    i1.classList.toggle("ok", a); i1.classList.toggle("no", !a);
-    i2.classList.toggle("ok", b); i2.classList.toggle("no", !b);
-    if (a && b) {
+    const empty = ins.find(i => !i.value.trim());
+    if (empty) { empty.focus(); return; }
+    const res = ins.map(i => okForm(i.value, v[i.dataset.k]));
+    ins.forEach((i, n) => { i.classList.toggle("ok", res[n]); i.classList.toggle("no", !res[n]); });
+    if (res.every(Boolean)) {
       mark(true, v);
-      $("#fb").innerHTML = `<span class="ok">${run.firstTry ? "Well done!" : "That's it."}</span> <span class="ans">${esc(v.en)} – ${esc(v.past)} – ${esc(v.pp)}</span>`;
+      $("#fb").innerHTML = `<span class="ok">${run.firstTry ? "Well done!" : "That's it."}</span> <span class="ans">${esc(full)}</span>${mode === "cz" ? "" : ` <span class="muted">(${esc(v.czOnly)})</span>`}`;
       done(true);
     } else {
       run.firstTry = false;
-      $("#fb").innerHTML = `<span class="no">Not yet.</span> <span class="muted">${!a && !b ? "Check both forms." : !a ? "Check the past simple." : "Check the past participle."}</span>`;
-      (a ? i2 : i1).focus(); (a ? i2 : i1).select();
+      const bad = ins.filter((i, n) => !res[n]);
+      $("#fb").innerHTML = `<span class="no">Not yet.</span> <span class="muted">Check the ${bad.map(i => i.placeholder).join(" and the ")}.</span>`;
+      bad[0].focus(); bad[0].select();
     }
   }
 }
