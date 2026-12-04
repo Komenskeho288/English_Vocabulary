@@ -9,6 +9,8 @@ A vocabulary warm-up for students aged 12 to 15. Students choose one or more lev
 - **Listen and type** / **Listen and choose** – the device's own English voice (British or American) says the word.
 - **Spot the mistake** – four English words, one is spelled wrong.
 - **Synonyms and opposites** – an English word; choose the word that means the same or the opposite (words from `thesaurus.js`, by level).
+- **Irregular verbs** – see a verb and its Czech; type the past simple and past participle. Verbs from Level 2 up to the highest chosen level. Both forms like learnt/learned are accepted.
+- **Irregular verbs** tab – the full table.
 - **Synonyms & opposites** tab – the whole list to browse and search.
 - **Word lists** tab – all words by level and unit, with search and a listen button.
 
@@ -27,6 +29,13 @@ They are in `thesaurus.js`, one line per word:
     big = large, huge | small, tiny
 
 Left of `|` = words that mean the same, right = opposites. Either side can be empty. `## Level 2` starts the words for Level 2.
+
+## Changing the irregular verbs
+They are in `verbs.js`, one line per verb:
+
+    go = went = gone = jít
+
+Two right forms: `learnt/learned`. `## Level 3` starts the verbs added at Level 3.
 
 ## Publishing (once)
 Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, folder `/ (root)` → Save. The site appears at https://komenskeho288.github.io/English_Vocabulary/

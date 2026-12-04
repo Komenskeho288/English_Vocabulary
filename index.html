@@ -147,6 +147,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 0.8rem; }
 <!-- The words live in words.js. Edit that file to add or change words. -->
 <script src="words.js"></script>
 <script src="thesaurus.js"></script>
+<script src="verbs.js"></script>
 <script>
 /* You don't need to change anything in this file. Words are in words.js. */
 const $ = (s, el = document) => el.querySelector(s);
@@ -226,6 +227,23 @@ function usVariants(word) {
   rules.forEach(([re, to]) => { const n = word.replace(re, to); if (n !== word) v.add(n); });
   return v;
 }
+
+/* Irregular verbs (verbs.js): "go = went = gone = jít", grouped by "## Level N". */
+const VERBLIST = [];
+(function () {
+  if (typeof VERBS === "undefined") return;
+  let lv = "p2";
+  VERBS.split("\n").forEach(line => {
+    line = line.trim();
+    const m = line.match(/^##\s*Level\s*(\d+)/i);
+    if (m) { lv = "p" + m[1]; return; }
+    const p = line.split("=").map(x => x.trim());
+    if (p.length < 4 || !p[0]) return;
+    const L = LEVELS.find(l => l.id === lv) || LEVELS[LEVELS.length - 1];
+    VERBLIST.push({ en: p[0], past: p[1], pp: p[2], czOnly: p[3], lvl: L.id, lvlTitle: L.title, cz: `${p[1]} – ${p[2]} (${p[3]})` });
+  });
+})();
+const maxLevel = () => state.levels.reduce((a, b) => (b > a ? b : a), "p0");
 
 /* ---------- Wrong spellings (distractors) ---------- */
 const VOWELS = "aeiou";
@@ -312,6 +330,7 @@ const EXERCISES = [
   { id: "listen", name: "Listen and type", desc: "Hear an English word. Type what you hear.", voice: true },
   { id: "listenpick", name: "Listen and choose", desc: "Hear an English word. Choose its Czech meaning.", voice: true },
   { id: "spot", name: "Spot the mistake", desc: "Four English words: one is spelled wrong. Find it." },
+  { id: "verbs", name: "Irregular verbs", desc: "See a verb. Type its past simple and past participle (go – went – gone)." },
   { id: "thes", name: "Synonyms and opposites", desc: "See an English word. Choose the word that means the same, or the opposite." }
 ];
 const state = Object.assign({ levels: ["p1"], units: [], ex: "spell", size: 10, accent: "uk" }, store.get("ww-settings", {}));
@@ -321,6 +340,7 @@ const save = () => store.set("ww-settings", { levels: state.levels, units: state
 
 function pool() {
   if (state.ex === "thes") return THES.filter(t => state.levels.includes(t.lvl));
+  if (state.ex === "verbs") return VERBLIST.filter(v => v.lvl <= maxLevel());
   const lv = LEVELS.filter(l => state.levels.includes(l.id));
   let words = [];
   lv.forEach(l => {
@@ -331,10 +351,10 @@ function pool() {
 }
 
 function tabs(which) {
-  return `<div class="tabs">${[["home", "Practise"], ["list", "Word lists"], ["thes", "Synonyms & opposites"]].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${which === k}">${t}</button>`).join("")}</div>`;
+  return `<div class="tabs">${[["home", "Practise"], ["list", "Word lists"], ["thes", "Synonyms & opposites"], ["verbs", "Irregular verbs"]].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${which === k}">${t}</button>`).join("")}</div>`;
 }
 function bindTabs() {
-  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => ({ home, list: () => wordList(), thes: () => thesList() })[b.dataset.tab]());
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => ({ home, list: () => wordList(), thes: () => thesList(), verbs: () => verbList() })[b.dataset.tab]());
 }
 /* ---------- Home ---------- */
 function home() {
@@ -350,7 +370,7 @@ function home() {
         ${LEVELS.filter(l => state.levels.includes(l.id)).map(l => `<div class="unit-group"><h3>${esc(l.title)}</h3><div class="row">${l.units.map(u => `<button class="chip unit" data-u="${u.id}" aria-pressed="${state.units.includes(u.id)}">${esc(u.name)}<span class="n">${u.words.length}</span></button>`).join("")}</div></div>`).join("")}
         <p class="muted small">No unit chosen = all units of that level.${state.units.length ? ` <button class="linkish" id="clear-units">Clear</button>` : ""}</p>
       </details>
-      <p class="muted small" style="margin:10px 0 0">${state.ex === "thes" ? `${p.length} word groups to practise (units don't apply to this exercise).` : `${p.length} words to practise.`}</p>
+      <p class="muted small" style="margin:10px 0 0">${state.ex === "thes" ? `${p.length} word groups to practise (units don't apply to this exercise).` : state.ex === "verbs" ? `${p.length} irregular verbs, from Level 2 up to your highest level (units don't apply).` : `${p.length} words to practise.`}</p>
     </section>
     <section class="step">
       <div class="step-title"><span class="step-num">2</span><h2>Choose an exercise</h2></div>
@@ -365,7 +385,7 @@ function home() {
     <section class="step">
       <div class="step-title"><span class="step-num">3</span><h2>How many words?</h2></div>
       <div class="row" id="sizes">
-        ${[[10, "10 words"], [20, "20 words"], [-1, `All ${p.length} ${state.ex === "thes" ? "groups" : "words"}`], [0, "One by one (no end)"]].map(([n, t]) => `<button class="chip" data-s="${n}" aria-pressed="${state.size === n}">${t}</button>`).join("")}
+        ${[[10, "10 words"], [20, "20 words"], [-1, `All ${p.length} ${state.ex === "thes" ? "groups" : state.ex === "verbs" ? "verbs" : "words"}`], [0, "One by one (no end)"]].map(([n, t]) => `<button class="chip" data-s="${n}" aria-pressed="${state.size === n}">${t}</button>`).join("")}
         <label class="chip" style="display:inline-flex;gap:6px;align-items:center" ${state.size > 0 && state.size !== 10 && state.size !== 20 ? 'aria-pressed="true"' : ""}>Other number:
           <input id="own-size" type="number" min="1" max="${p.length}" inputmode="numeric" value="${state.size > 0 && state.size !== 10 && state.size !== 20 ? state.size : ""}" style="width:5.5em;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--surface)"></label>
       </div>
@@ -450,6 +470,29 @@ function thesList(q = "") {
   $("#wl").onclick = e => { const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say); };
 }
 
+function verbList(q = "") {
+  if (synth) synth.cancel();
+  $("#app").innerHTML = `${tabs("verbs")}
+    <section class="step">
+      <input class="search" id="q" type="search" placeholder="Search in English or Czech" value="${esc(q)}" autocomplete="off" spellcheck="false">
+      <div class="wl" id="wl"></div>
+    </section>`;
+  bindTabs();
+  const draw = () => {
+    const k = norm($("#q").value);
+    let html = "";
+    LEVELS.forEach(l => {
+      const vs = VERBLIST.filter(v => v.lvl === l.id && (!k || norm(`${v.en} ${v.past} ${v.pp} ${v.czOnly}`).includes(k)));
+      if (!vs.length) return;
+      html += `<h2 class="lvl-title">From ${esc(l.title)}</h2><table>${vs.map(v => `<tr><td class="sp"><button class="say mini" data-say="${esc(v.en + ", " + v.past.replace(/\//g, ", ") + ", " + v.pp.replace(/\//g, ", "))}" aria-label="Listen">${ICON.speak}</button></td><td class="en">${esc(v.en)}<span class="muted small" style="display:block;font-weight:400">${esc(v.czOnly)}</span></td><td style="overflow-wrap:anywhere"><b>${esc(v.past.replace(/\//g, " / "))}</b></td><td style="overflow-wrap:anywhere"><b>${esc(v.pp.replace(/\//g, " / "))}</b></td></tr>`).join("")}</table>`;
+    });
+    $("#wl").innerHTML = html || `<p class="muted">No verbs found.</p>`;
+  };
+  draw();
+  $("#q").oninput = draw;
+  $("#wl").onclick = e => { const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say); };
+}
+
 /* ---------- Practice ---------- */
 let run = null;
 function start(words) {
@@ -481,7 +524,7 @@ function next() {
   run.answered = false; run.firstTry = true;
   const w = drawWord();
   run.current = w;
-  ({ spell: qSpell, meaning: qMeaning, type: qType, listen: qListen, listenpick: qListenPick, spot: qSpot, thes: qThes })[run.ex.id](w);
+  ({ spell: qSpell, meaning: qMeaning, type: qType, listen: qListen, listenpick: qListenPick, spot: qSpot, thes: qThes, verbs: qVerb })[run.ex.id](w);
 }
 function others(w, n, key) {
   // Other words (prefer the same level) with a different answer.
@@ -657,6 +700,45 @@ function qThes(t) {
   const opts = shuffle([right, ...cands.slice(0, 3)]);
   choiceCard(askBlock(same ? "Which word means the <u>same</u>?" : "Which word is the <u>opposite</u>?", esc(t.en), t.czOf ? esc(t.czOf) : ""),
     opts.map(esc), opts.indexOf(right), "en", () => { $("#fb").innerHTML += `<div class="muted small" style="margin-top:6px">${esc(t.en)}: ${esc(t.cz)}</div>`; });
+}
+function qVerb(v) {
+  frame(`${askBlock("Type the past simple and the past participle", esc(v.en), esc(v.czOnly))}
+    <div class="typebox"><input id="ans1" type="text" placeholder="past simple" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-gramm="false" aria-label="Past simple"><input id="ans2" type="text" placeholder="past participle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-gramm="false" aria-label="Past participle"><button class="btn primary" id="check">Check</button></div>
+    <div class="helpers"><button class="linkish" id="giveup">Show the answer</button></div>
+    <div class="feedback" id="fb"></div><div class="nextrow" id="nextrow"></div>`);
+  const i1 = $("#ans1"), i2 = $("#ans2");
+  i1.focus();
+  [i1, i2].forEach(i => { i.onpaste = e => e.preventDefault(); });
+  i1.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); i2.focus(); } };
+  i2.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); run.answered ? $("#next") && $("#next").click() : check(); } };
+  const okForm = (typed, forms) => forms.split("/").some(f => norm(f) === norm(typed));
+  const done = (ok) => {
+    [i1, i2].forEach(i => i.disabled = true);
+    $(".helpers").hidden = true; $("#check").hidden = true;
+    speak(`${v.en}, ${v.past.split("/")[0]}, ${v.pp.split("/")[0]}`);
+    nextButton(ok && run.firstTry ? 1600 : 0);
+  };
+  $("#giveup").onclick = () => {
+    run.firstTry = false; mark(false, v);
+    $("#fb").innerHTML = `The answer is <span class="ans">${esc(v.en)} – ${esc(v.past)} – ${esc(v.pp)}</span>`;
+    done(false);
+  };
+  $("#check").onclick = () => check();
+  function check() {
+    if (!i1.value.trim() || !i2.value.trim()) { (i1.value.trim() ? i2 : i1).focus(); return; }
+    const a = okForm(i1.value, v.past), b = okForm(i2.value, v.pp);
+    i1.classList.toggle("ok", a); i1.classList.toggle("no", !a);
+    i2.classList.toggle("ok", b); i2.classList.toggle("no", !b);
+    if (a && b) {
+      mark(true, v);
+      $("#fb").innerHTML = `<span class="ok">${run.firstTry ? "Well done!" : "That's it."}</span> <span class="ans">${esc(v.en)} – ${esc(v.past)} – ${esc(v.pp)}</span>`;
+      done(true);
+    } else {
+      run.firstTry = false;
+      $("#fb").innerHTML = `<span class="no">Not yet.</span> <span class="muted">${!a && !b ? "Check both forms." : !a ? "Check the past simple." : "Check the past participle."}</span>`;
+      (a ? i2 : i1).focus(); (a ? i2 : i1).select();
+    }
+  }
 }
 function qType(w) {
   typeCard(w, askBlock("Type it in English", esc(w.cz)), false);
