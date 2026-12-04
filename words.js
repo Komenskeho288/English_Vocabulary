@@ -1,9 +1,9 @@
 /* Word lists for the Vocabulary Warm-up.
    One word per line:  english word = český překlad
-   Lines starting with ## are unit names. A word should appear only once, in the first Project where it appears.
-   Words come from the Project 1-4 textbooks (Oxford University Press) word lists and units; translations by the site authors. */
+   Lines starting with ## are unit names. A word should appear only once, in the first level where it appears.
+   Level 1-4 words are chosen to go with the Project course (Oxford University Press), Project 1-4. This site is not connected to OUP. Translations and exercises were written for this site. */
 const WORDLISTS = [
-{ id: "p1", title: "Project 1", words: `
+{ id: "p1", title: "Level 1", words: `
 ## Introduction
 apple = jablko
 bag = taška
@@ -12,7 +12,7 @@ book = kniha
 boy = chlapec, kluk
 cat = kočka
 chair = židle
-desk = lavice, psací stůl
+desk = školní lavice, psací stůl
 dog = pes
 door = dveře
 exercise book = sešit
@@ -108,7 +108,7 @@ film star = filmová hvězda
 friendly = přátelský
 new = nový
 policeman = policista
-postman = pošťák, listonoš
+postman = listonoš
 road = silnice, cesta
 singer = zpěvák
 student = student
@@ -425,7 +425,7 @@ hide = schovat
 painter = malíř
 famous = slavný
 ` },
-{ id: "p2", title: "Project 2", words: `
+{ id: "p2", title: "Level 2", words: `
 ## Introduction
 best friend = nejlepší kamarád
 dark hair = tmavé vlasy
@@ -1184,7 +1184,7 @@ statue = socha
 sword = meč
 take off = sundat
 ` },
-{ id: "p3", title: "Project 3", words: `
+{ id: "p3", title: "Level 3", words: `
 ## Introduction
 discussion = diskuze
 bicycle = jízdní kolo
@@ -1741,7 +1741,7 @@ promise = slíbit
 roar = řvát
 selfish = sobecký
 ` },
-{ id: "p4", title: "Project 4", words: `
+{ id: "p4", title: "Level 4", words: `
 ## Introduction
 fundraising = získávání peněz (na dobrou věc)
 work experience = pracovní praxe

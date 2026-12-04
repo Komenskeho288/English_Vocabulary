@@ -1,6 +1,6 @@
 # Word Warm-up – guide for teachers
 
-A vocabulary warm-up for students aged 12 to 15. Students choose one or more levels (Project 1 to 4), an exercise and 10 or 20 words, all words of the chosen levels/units, any other number, or "one by one". The score is out of the number chosen (e.g. 68 / 414). Nothing is saved or sent anywhere.
+A vocabulary warm-up for students aged 12 to 15. Students choose one or more levels (Level 1 to 4, which go with Project 1 to 4), an exercise and 10 or 20 words, all words of the chosen levels/units, any other number, or "one by one". The score is out of the number chosen (e.g. 68 / 414). Nothing is saved or sent anywhere.
 
 ## Exercises
 - **Pick the spelling** – a Czech word, four English spellings, one is right.
@@ -15,7 +15,7 @@ All words are in `words.js`. One word per line:
 
     english word = český překlad
 
-Lines starting with `##` are unit names. Each word should appear only once, in the first Project where it appears (if it appears twice, the site uses only the first one). Text in brackets in Czech, like `(jízdní)`, is a hint for students.
+Lines starting with `##` are unit names. Each word should appear only once, in the first level where it appears (if it appears twice, the site uses only the first one). Text in brackets in Czech, like `(jízdní)`, is a hint for students.
 
 To edit on GitHub: open `words.js`, click the pencil, change the lines, click **Commit changes**. The site updates in a minute or two.
 
@@ -23,4 +23,4 @@ To edit on GitHub: open `words.js`, click the pencil, change the lines, click **
 Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, folder `/ (root)` → Save. The site appears at https://komenskeho288.github.io/English_Vocabulary/
 
 ## Sources
-Word choice follows the Oxford *Project* textbooks (4th edition; Project 1 also the Czech Project 1 word list). Only the word lists are used, never texts or exercises. Czech translations were written for this site.
+Words are chosen to go with the Oxford *Project* course (Level 1 = Project 1, and so on). The site is not connected to Oxford University Press. No texts, exercises, pictures or audio from the books are used, and all Czech translations were written for this site.
