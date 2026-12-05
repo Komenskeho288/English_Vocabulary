@@ -352,7 +352,7 @@ function pool() {
 }
 
 function tabs(which) {
-  return `<div class="tabs">${[["home", "Practise"], ["list", "Word lists"], ["thes", "Synonyms & opposites"], ["verbs", "Irregular verbs"]].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${which === k}">${t}</button>`).join("")}</div>`;
+  return `<div class="tabs">${[["home", "Practise"], ["thes", "Synonyms & opposites"], ["verbs", "Irregular verbs"], ["list", "Word lists"]].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${which === k}">${t}</button>`).join("")}</div>`;
 }
 function bindTabs() {
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => ({ home, list: () => wordList(), thes: () => thesList(), verbs: () => verbList() })[b.dataset.tab]());
