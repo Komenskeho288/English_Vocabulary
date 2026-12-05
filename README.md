@@ -33,9 +33,9 @@ Left of `|` = words that mean the same, right = opposites. Either side can be em
 ## Changing the irregular verbs
 They are in `verbs.js`, one line per verb:
 
-    go = went = gone = jít
+    go = went = gone = jít = We went to the cinema on Friday.
 
-Two right forms: `learnt/learned`. `## Level 3` starts the verbs added at Level 3.
+The last part is an example sentence with the past simple (shown after each answer and in the table). Two right forms: `was/were`. `## Level 3` starts the verbs added at Level 3.
 
 ## Publishing (once)
 Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, folder `/ (root)` → Save. The site appears at https://komenskeho288.github.io/English_Vocabulary/

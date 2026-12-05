@@ -130,6 +130,11 @@ a { color: var(--accent); }
 .wl td.en { font-weight: 600; width: 45%; }
 .wl td.sp { width: 44px; }
 .wl .lvl-title { font-size: 1.4rem; margin-top: 26px; }
+.wl table.vt { table-layout: fixed; }
+.wl .vt td { padding: 5px 4px; }
+.wl .vt td.sp { width: 40px; }
+.wl .vt td.en { width: auto; }
+.wl .vt b { overflow-wrap: break-word; }
 footer { margin-top: 40px; color: var(--muted); font-size: 0.8rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -241,7 +246,7 @@ const VERBLIST = [];
     const p = line.split("=").map(x => x.trim());
     if (p.length < 4 || !p[0]) return;
     const L = LEVELS.find(l => l.id === lv) || LEVELS[LEVELS.length - 1];
-    VERBLIST.push({ en: p[0], past: p[1], pp: p[2], czOnly: p[3], lvl: L.id, lvlTitle: L.title, cz: `${p[1]} – ${p[2]} (${p[3]})` });
+    VERBLIST.push({ en: p[0], past: p[1], pp: p[2], czOnly: p[3], ex: p.slice(4).join("=").trim(), lvl: L.id, lvlTitle: L.title, cz: `${p[1]} – ${p[2]} (${p[3]})` });
   });
 })();
 const maxLevel = () => state.levels.reduce((a, b) => (b > a ? b : a), "p0");
@@ -497,7 +502,7 @@ function verbList(q = "") {
     LEVELS.forEach(l => {
       const vs = VERBLIST.filter(v => v.lvl === l.id && (!k || norm(`${v.en} ${v.past} ${v.pp} ${v.czOnly}`).includes(k)));
       if (!vs.length) return;
-      html += `<h2 class="lvl-title">From ${esc(l.title)}</h2><table>${vs.map(v => `<tr><td class="sp"><button class="say mini" data-say="${esc(v.en + ", " + v.past.replace(/\//g, ", ") + ", " + v.pp.replace(/\//g, ", "))}" aria-label="Listen">${ICON.speak}</button></td><td class="en">${esc(v.en)}<span class="muted small" style="display:block;font-weight:400">${esc(v.czOnly)}</span></td><td style="overflow-wrap:anywhere"><b>${esc(v.past.replace(/\//g, " / "))}</b></td><td style="overflow-wrap:anywhere"><b>${esc(v.pp.replace(/\//g, " / "))}</b></td></tr>`).join("")}</table>`;
+      html += `<h2 class="lvl-title">From ${esc(l.title)}</h2><table class="vt">${vs.map(v => `<tr><td class="sp"><button class="say mini" data-say="${esc(v.en + ", " + v.past.replace(/\//g, ", ") + ", " + v.pp.replace(/\//g, ", "))}" aria-label="Listen">${ICON.speak}</button></td><td class="en">${esc(v.en)}<span class="muted small" style="display:block;font-weight:400">${esc(v.czOnly)}</span></td><td><b>${esc(v.past.replace(/\//g, " / "))}</b></td><td><b>${esc(v.pp.replace(/\//g, " / "))}</b></td></tr>${v.ex ? `<tr><td></td><td colspan="3" class="muted small" style="border-top:0;padding-top:0">${exSentence(v)}</td>` : ""}</tr>`).join("")}</table>`;
     });
     $("#wl").innerHTML = html || `<p class="muted">No verbs found.</p>`;
   };
@@ -719,6 +724,12 @@ function qThes(t) {
   choiceCard(askBlock(same ? "Which word means the <u>same</u>?" : "Which word is the <u>opposite</u>?", esc(t.en), t.czOf ? esc(t.czOf) : ""),
     opts.map(esc), opts.indexOf(right), "en", () => { $("#fb").innerHTML += `<div class="muted small" style="margin-top:6px">${esc(t.en)}: ${esc(t.cz)}</div>`; });
 }
+function exSentence(v) {
+  // The example sentence with the past simple form in bold.
+  let h = esc(v.ex);
+  v.past.split("/").forEach(f => { h = h.replace(new RegExp("\\b(" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")\\b", "i"), "<b>$1</b>"); });
+  return h;
+}
 function qVerb(v) {
   // Each time the page gives one thing at random (the Czech word, the infinitive, the past simple or the past participle) and students type the rest.
   const F = [["en", "infinitive"], ["past", "past simple"], ["pp", "past participle"]];
@@ -755,6 +766,7 @@ function qVerb(v) {
   let usNote = [];
   const full = `${v.en} – ${v.past} – ${v.pp}`;
   const done = ok => {
+    if (v.ex) $("#fb").insertAdjacentHTML("beforeend", `<div class="small" style="margin-top:8px">${exSentence(v)}</div>`);
     ins.forEach(i => i.disabled = true);
     $(".helpers").hidden = true; $("#check").hidden = true;
     speak(`${v.en}, ${v.past.split("/")[0]}, ${v.pp.split("/")[0]}`);
