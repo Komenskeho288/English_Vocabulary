@@ -385,10 +385,10 @@ function home() {
     </section>
     <section class="step">
       <div class="step-title"><span class="step-num">3</span><h2>How many words?</h2></div>
-      <div class="row" id="sizes">
-        ${[[10, "10 words"], [20, "20 words"], [-1, `All ${p.length} ${state.ex === "thes" ? "groups" : state.ex === "verbs" ? "verbs" : "words"}`], [0, "One by one (no end)"]].map(([n, t]) => `<button class="chip" data-s="${n}" aria-pressed="${state.size === n}">${t}</button>`).join("")}
-        <label class="chip" style="display:inline-flex;gap:6px;align-items:center" ${state.size > 0 && state.size !== 10 && state.size !== 20 ? 'aria-pressed="true"' : ""}>Other number:
-          <input id="own-size" type="number" min="1" max="${p.length}" inputmode="numeric" value="${state.size > 0 && state.size !== 10 && state.size !== 20 ? state.size : ""}" style="width:5.5em;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--surface)"></label>
+      <div id="sizes">
+        <div class="row" style="justify-content:space-between;align-items:center"><span class="muted small">${state.size === 0 ? "One by one, no end" : "Drag to choose"}</span><b id="size-v" style="font-family:var(--font-display);font-size:1.4rem;font-variant-numeric:tabular-nums">${sizeLabel(p.length)}</b></div>
+        <input id="size-r" type="range" min="1" max="${Math.max(1, p.length)}" step="1" value="${state.size === 0 ? Math.min(10, p.length) : state.size < 0 ? p.length : Math.min(state.size, p.length)}" style="width:100%;accent-color:var(--accent);height:32px;${state.size === 0 ? "opacity:.45" : ""}" aria-label="How many">
+        <div class="row" style="margin-top:6px"><button class="chip" data-s="0" aria-pressed="${state.size === 0}">One by one (no end)</button></div>
       </div>
       <p class="muted small" style="margin:8px 0 0">Each word comes only once in a set, in random order. The score is out of the number you choose.</p>
       <div class="row" style="margin-top:18px"><button class="btn primary big" id="go" ${p.length < 4 ? "disabled" : ""}>Start</button>${p.length < 4 ? `<span class="muted small">Choose a level first.</span>` : ""}</div>
@@ -410,10 +410,17 @@ function home() {
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { state.ex = b.dataset.e; save(); home(); });
   app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { state.accent = b.dataset.a; save(); home(); speak("Hello"); });
   app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { state.size = +b.dataset.s; save(); home(); });
-  const own = $("#own-size");
-  own.onchange = () => { const n = Math.floor(+own.value); if (n > 0) { state.size = n; save(); home(); } };
-  own.onkeydown = e => { if (e.key === "Enter") own.onchange(); };
+  const sr = $("#size-r");
+  sr.oninput = () => { const n = +sr.value; state.size = n >= p.length ? -1 : n; sr.style.opacity = ""; $("#size-v").textContent = sizeLabel(p.length); };
+  sr.onchange = () => { save(); home(); };
   $("#go").onclick = () => start();
+}
+
+function sizeLabel(total) {
+  const noun = state.ex === "thes" ? "groups" : state.ex === "verbs" ? "verbs" : "words";
+  if (state.size === 0) return "No end";
+  if (state.size < 0 || state.size >= total) return `All ${total} ${noun}`;
+  return `${state.size} ${noun}`;
 }
 
 /* ---------- Word lists ---------- */
