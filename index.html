@@ -623,7 +623,12 @@ function qSpot() {
   if (!bad) return qSpell(run.current);
   run.current = bad;
   const fine = others(bad, 3, "en");
-  const opts = shuffle([{ w: bad, text: wrongSp, bad: true }, ...fine.map(f => ({ w: f, text: f.en }))]);
+  // The wrong spelling goes to a random box, never the same box twice in a row.
+  const opts = shuffle(fine.map(f => ({ w: f, text: f.en })));
+  let at = rand(opts.length + 1);
+  if (at === run.lastSpot) at = (at + 1 + rand(opts.length)) % (opts.length + 1);
+  run.lastSpot = at;
+  opts.splice(at, 0, { w: bad, text: wrongSp, bad: true });
   frame(`<div class="ask"><span class="what">Find the word that is spelled wrong</span></div>
     <div class="opts">${opts.map((o, i) => `<button class="opt en" data-i="${i}">${esc(o.text)}</button>`).join("")}</div>
     <div class="feedback" id="fb"></div><div class="nextrow" id="nextrow"></div>`);
