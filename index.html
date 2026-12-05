@@ -366,7 +366,7 @@ function home() {
     ${tabs("home")}
     <section class="step">
       <div class="step-title"><span class="step-num">1</span><h2>Choose your levels</h2></div>
-      <div class="row" id="lvls">${LEVELS.map(l => `<button class="chip" data-l="${l.id}" aria-pressed="${state.levels.includes(l.id)}">${esc(l.title)}<span class="n">${l.words.length}</span></button>`).join("")}</div>
+      <div class="row" id="lvls"><button class="chip" id="all-lvls" aria-pressed="${state.levels.length === LEVELS.length}">All levels<span class="n">${ALL.length}</span></button>${LEVELS.map(l => `<button class="chip" data-l="${l.id}" aria-pressed="${state.levels.includes(l.id)}">${esc(l.title)}<span class="n">${l.words.length}</span></button>`).join("")}</div>
       <details class="units" id="units" ${state.units.length ? "open" : ""}><summary>Only some units${state.units.length ? ` (${state.units.length} chosen)` : ""}</summary>
         ${LEVELS.filter(l => state.levels.includes(l.id)).map(l => `<div class="unit-group"><h3>${esc(l.title)}</h3><div class="row">${l.units.map(u => `<button class="chip unit" data-u="${u.id}" aria-pressed="${state.units.includes(u.id)}">${esc(u.name)}<span class="n">${u.words.length}</span></button>`).join("")}</div></div>`).join("")}
         <p class="muted small">No unit chosen = all units of that level.${state.units.length ? ` <button class="linkish" id="clear-units">Clear</button>` : ""}</p>
@@ -394,6 +394,11 @@ function home() {
       <div class="row" style="margin-top:18px"><button class="btn primary big" id="go" ${p.length < 4 ? "disabled" : ""}>Start</button>${p.length < 4 ? `<span class="muted small">Choose a level first.</span>` : ""}</div>
     </section>`;
   bindTabs();
+  $("#all-lvls").onclick = () => {
+    state.levels = state.levels.length === LEVELS.length ? [LEVELS[0].id] : LEVELS.map(l => l.id);
+    state.units = state.units.filter(u => state.levels.includes(u.split("-")[0]));
+    save(); home();
+  };
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
     const id = b.dataset.l;
     state.levels = state.levels.includes(id) ? state.levels.filter(x => x !== id) : [...state.levels, id];
@@ -733,6 +738,16 @@ function qVerb(v) {
     };
   });
   const okForm = (typed, forms) => forms.split("/").some(f => norm(f) === norm(typed));
+  // American forms: learned for learnt, gotten for got, fit for fitted. Accepted, with a note.
+  const usForms = (k) => {
+    const f = v[k].split("/")[0], out = [];
+    if (k === "en") return out;
+    if (/t$/.test(f) && f !== v.en && !/ght$/.test(f) && f.length >= v.en.length) out.push(v.en.replace(/e$/, "") + "ed");
+    if (v.en === "get" && k === "pp") out.push("gotten");
+    if (v.en === "fit") out.push("fit");
+    return out;
+  };
+  let usNote = [];
   const full = `${v.en} – ${v.past} – ${v.pp}`;
   const done = ok => {
     ins.forEach(i => i.disabled = true);
@@ -749,12 +764,17 @@ function qVerb(v) {
   function check() {
     const empty = ins.find(i => !i.value.trim());
     if (empty) { empty.focus(); return; }
-    const res = ins.map(i => okForm(i.value, v[i.dataset.k]));
+    usNote = [];
+    const res = ins.map(i => {
+      if (okForm(i.value, v[i.dataset.k])) return true;
+      if (usForms(i.dataset.k).some(f => norm(f) === norm(i.value))) { usNote.push(`${i.value.trim()} → <b>${esc(v[i.dataset.k])}</b>`); return true; }
+      return false;
+    });
     ins.forEach((i, n) => { i.classList.toggle("ok", res[n]); i.classList.toggle("no", !res[n]); });
     if (res.every(Boolean)) {
       mark(true, v);
-      $("#fb").innerHTML = `<span class="ok">${run.firstTry ? "Well done!" : "That's it."}</span> <span class="ans">${esc(full)}</span>${mode === "cz" ? "" : ` <span class="muted">(${esc(v.czOnly)})</span>`}`;
-      done(true);
+      $("#fb").innerHTML = `<span class="ok">${run.firstTry ? "Well done!" : "That's it."}</span> <span class="ans">${esc(full)}</span>${mode === "cz" ? "" : ` <span class="muted">(${esc(v.czOnly)})</span>`}${usNote.length ? `<div class="muted small" style="margin-top:6px">That's the American form. In British English: ${usNote.join(", ")}</div>` : ""}`;
+      done(!usNote.length);
     } else {
       run.firstTry = false;
       const bad = ins.filter((i, n) => !res[n]);
