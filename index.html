@@ -71,6 +71,15 @@ a { color: var(--accent); }
 .ex:hover { border-color: var(--accent); }
 .ex b { font-family: var(--font-display); font-size: 1.08rem; }
 .ex span { color: var(--muted); font-size: 0.86rem; line-height: 1.4; }
+.ex { position: relative; align-content: start; }
+.ex .ex-pick { all: unset; cursor: pointer; display: grid; gap: 4px; }
+.ex .ex-pick b { font-family: var(--font-display); font-size: 1.08rem; }
+.ex .ex-pick span { color: var(--muted); font-size: 0.86rem; line-height: 1.4; }
+.ex .ex-pick::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.ex .ex-pick:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex .try { position: relative; z-index: 1; justify-self: start; margin-top: 6px; font-size: 0.85rem; padding: 5px 12px; }
+.tried { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 12px; }
+.demo-tag { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 10px; font-weight: 600; }
 .ex[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; text-decoration: none; color: var(--ink); }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
@@ -363,7 +372,7 @@ function bindTabs() {
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => ({ home, list: () => wordList(), thes: () => thesList(), verbs: () => verbList() })[b.dataset.tab]());
 }
 /* ---------- Home ---------- */
-function home() {
+function home(tried) {
   if (synth) synth.cancel();
   const app = $("#app");
   const p = pool();
@@ -380,7 +389,8 @@ function home() {
     </section>
     <section class="step">
       <div class="step-title"><span class="step-num">2</span><h2>Choose an exercise</h2></div>
-      <div class="ex-grid">${EXERCISES.map(e => `<button class="ex" data-e="${e.id}" aria-pressed="${state.ex === e.id}"><b>${esc(e.name)}</b><span>${esc(e.desc)}</span></button>`).join("")}</div>
+      <p class="muted small" style="margin:-4px 0 12px">Not sure which one? Press <b>Try it</b> to see 3 examples. They don't count.</p>
+      <div class="ex-grid">${EXERCISES.map(e => `<div class="ex" aria-pressed="${state.ex === e.id}"><button class="ex-pick" data-e="${e.id}" aria-pressed="${state.ex === e.id}"><b>${esc(e.name)}</b><span>${esc(e.desc)}</span></button><button class="chip try" data-try="${e.id}">&#9654; Try it</button></div>`).join("")}</div>
       <div class="row" style="margin-top:12px" id="accent-row" ${EXERCISES.find(e => e.id === state.ex).voice ? "" : "hidden"}>
         <span class="label">Voice</span>
         <button class="chip" data-a="uk" aria-pressed="${state.accent === "uk"}">British</button>
@@ -389,7 +399,8 @@ function home() {
       </div>
     </section>
     <section class="step">
-      <div class="step-title"><span class="step-num">3</span><h2>How many words?</h2></div>
+      <div class="step-title" id="step3"><span class="step-num">3</span><h2>How many words?</h2></div>
+      ${tried ? `<p class="tried">You tried <b>${esc(EXERCISES.find(e => e.id === tried).name)}</b>. Now choose how many words and press Start, or try another exercise.</p>` : ""}
       <div id="sizes">
         <div class="row" style="justify-content:space-between;align-items:center"><span class="muted small">${state.size === 0 ? "One by one, no end" : "Drag to choose"}</span><b id="size-v" style="font-family:var(--font-display);font-size:1.4rem;font-variant-numeric:tabular-nums">${sizeLabel(p.length)}</b></div>
         <input id="size-r" type="range" min="1" max="${Math.max(1, p.length)}" step="1" value="${state.size === 0 ? Math.min(10, p.length) : state.size < 0 ? p.length : Math.min(state.size, p.length)}" style="width:100%;accent-color:var(--accent);height:32px;${state.size === 0 ? "opacity:.45" : ""}" aria-label="How many">
@@ -418,6 +429,12 @@ function home() {
   });
   const cu = $("#clear-units"); if (cu) cu.onclick = () => { state.units = []; save(); home(); };
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { state.ex = b.dataset.e; save(); home(); });
+  app.querySelectorAll("[data-try]").forEach(b => b.onclick = () => { state.ex = b.dataset.try; save();
+    let w = pool();
+    if (w.length < 4 && state.ex === "verbs") { w = VERBLIST.filter(v => v.lvl === VERBLIST[0].lvl); }
+    if (w.length < 4) return home();
+    start(w, true); });
+  if (tried) { const t = $("#step3"); if (t) t.scrollIntoView({ block: "start" }); }
   app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { state.accent = b.dataset.a; save(); home(); speak("Hello"); });
   app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { state.size = +b.dataset.s; save(); home(); });
   const sr = $("#size-r");
@@ -513,10 +530,10 @@ function verbList(q = "") {
 
 /* ---------- Practice ---------- */
 let run = null;
-function start(words) {
+function start(words, demo) {
   const p = words || pool();
   const ex = EXERCISES.find(e => e.id === state.ex);
-  run = { ex, all: p, queue: shuffle(p), size: words ? words.length : state.size < 0 ? p.length : Math.min(state.size, p.length), n: 0, right: 0, wrong: [], current: null, answered: false, firstTry: true };
+  run = { ex, demo, all: p, queue: shuffle(p), size: demo ? Math.min(3, p.length) : words ? words.length : state.size < 0 ? p.length : Math.min(state.size, p.length), n: 0, right: 0, wrong: [], current: null, answered: false, firstTry: true };
   next();
 }
 function drawWord() {
@@ -526,13 +543,13 @@ function drawWord() {
 function frame(inner) {
   const total = run.size;
   $("#app").innerHTML = `
-    <button class="back" id="back">${ICON.back} Change settings</button>
-    <div class="topline"><span>${esc(run.ex.name)} · ${esc([...new Set(run.all.map(w => w.lvlTitle))].join(", "))}</span>
-      <span>${total ? `Word ${Math.min(run.n, total)} of ${total}` : `Words: ${run.n - 1}`} · Right: ${run.right}</span></div>
+    <button class="back" id="back">${ICON.back} ${run.demo ? "Back to settings" : "Change settings"}</button>
+    <div class="topline"><span>${run.demo ? `<span class="demo-tag">Example</span> ` : ""}${esc(run.ex.name)} · ${esc([...new Set(run.all.map(w => w.lvlTitle))].join(", "))}</span>
+      <span>${run.demo ? `Example ${Math.min(run.n, total)} of ${total} · not scored` : `${total ? `Word ${Math.min(run.n, total)} of ${total}` : `Words: ${run.n - 1}`} · Right: ${run.right}`}</span></div>
     ${total ? `<div class="bar"><i style="width:${(run.n - 1) / total * 100}%"></i></div>` : ""}
     <div class="card" id="card">${inner}</div>
     ${total ? "" : `<div class="nextrow" style="margin-top:14px"><button class="btn" id="stop">Finish</button></div>`}`;
-  $("#back").onclick = () => home();
+  $("#back").onclick = () => home(run.demo ? run.ex.id : undefined);
   const st = $("#stop"); if (st) st.onclick = () => finish();
 }
 function next() {
@@ -568,7 +585,7 @@ function mark(ok, w) {
 }
 function nextButton(autoMs) {
   const row = $("#nextrow");
-  row.innerHTML = `${synth ? `<button class="btn" id="hear">${ICON.speak} Hear it</button>` : ""}<button class="btn primary" id="next">${run.size && run.n >= run.size ? "See my score" : "Next"}</button>`;
+  row.innerHTML = `${synth ? `<button class="btn" id="hear">${ICON.speak} Hear it</button>` : ""}<button class="btn primary" id="next">${run.size && run.n >= run.size ? (run.demo ? "Done, back to settings" : "See my score") : "Next"}</button>`;
   const h = $("#hear"); if (h) h.onclick = () => speak(run.current.en);
   $("#next").onclick = () => next();
   $("#next").focus();
@@ -810,6 +827,7 @@ function qListen(w) {
 }
 function finish() {
   if (run.timer) clearTimeout(run.timer);
+  if (run.demo) return home(run.ex.id);
   const total = run.size ? run.size : run.n - (run.answered ? 0 : 1);
   const wrong = run.wrong.slice();
   $("#app").innerHTML = `
