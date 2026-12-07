@@ -79,6 +79,7 @@ a { color: var(--accent); }
 .ex .ex-pick:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ex .try { position: relative; z-index: 1; justify-self: start; margin-top: 6px; font-size: 0.85rem; padding: 5px 12px; }
 .tried { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 12px; }
+.voice-row { margin: 0 0 12px; align-items: center; }
 .demo-tag { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 10px; font-weight: 600; }
 .ex[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; text-decoration: none; color: var(--ink); }
@@ -112,7 +113,7 @@ a { color: var(--accent); }
 .typebox input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 12px 14px; font-size: 1.2rem; text-align: center; }
 .typebox input.ok { border-color: var(--good); background: var(--good-soft); color: var(--good); }
 .typebox input.no { border-color: var(--bad); background: var(--bad-soft); }
-@media (max-width: 520px) { .typebox { flex-direction: column; } }
+@media (max-width: 520px) { .typebox { flex-direction: column; width: auto; align-self: stretch; margin: 0; min-width: 0; } .typebox input { width: 100%; } .card { grid-template-columns: minmax(0, 1fr); } }
 .helpers { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font-size: 0.9rem; }
 .feedback { min-height: 1.6em; text-align: center; font-size: 1.05rem; }
@@ -391,12 +392,6 @@ function home(tried) {
       <div class="step-title"><span class="step-num">2</span><h2>Choose an exercise</h2></div>
       <p class="muted small" style="margin:-4px 0 12px">Not sure which one? Press <b>Try it</b> to see 3 examples. They don't count.</p>
       <div class="ex-grid">${EXERCISES.map(e => `<div class="ex" aria-pressed="${state.ex === e.id}"><button class="ex-pick" data-e="${e.id}" aria-pressed="${state.ex === e.id}"><b>${esc(e.name)}</b><span>${esc(e.desc)}</span></button><button class="chip try" data-try="${e.id}">&#9654; Try it</button></div>`).join("")}</div>
-      <div class="row" style="margin-top:12px" id="accent-row" ${EXERCISES.find(e => e.id === state.ex).voice ? "" : "hidden"}>
-        <span class="label">Voice</span>
-        <button class="chip" data-a="uk" aria-pressed="${state.accent === "uk"}">British</button>
-        <button class="chip" data-a="us" aria-pressed="${state.accent === "us"}">American</button>
-        ${synth ? "" : `<span class="warn">This browser has no English voice. Try Chrome or Edge.</span>`}
-      </div>
     </section>
     <section class="step">
       <div class="step-title" id="step3"><span class="step-num">3</span><h2>How many words?</h2></div>
@@ -435,7 +430,6 @@ function home(tried) {
     if (w.length < 4) return home();
     start(w, true); });
   if (tried) { const t = $("#step3"); if (t) t.scrollIntoView({ block: "start" }); }
-  app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { state.accent = b.dataset.a; save(); home(); speak("Hello"); });
   app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { state.size = +b.dataset.s; save(); home(); });
   const sr = $("#size-r");
   sr.oninput = () => { const n = +sr.value; state.size = n >= p.length ? -1 : n; sr.style.opacity = ""; $("#size-v").textContent = sizeLabel(p.length); };
@@ -547,10 +541,17 @@ function frame(inner) {
     <div class="topline"><span>${run.demo ? `<span class="demo-tag">Example</span> ` : ""}${esc(run.ex.name)} · ${esc([...new Set(run.all.map(w => w.lvlTitle))].join(", "))}</span>
       <span>${run.demo ? `Example ${Math.min(run.n, total)} of ${total} · not scored` : `${total ? `Word ${Math.min(run.n, total)} of ${total}` : `Words: ${run.n - 1}`} · Right: ${run.right}`}</span></div>
     ${total ? `<div class="bar"><i style="width:${(run.n - 1) / total * 100}%"></i></div>` : ""}
+    ${run.ex.voice ? `<div class="row voice-row"><span class="label">Voice</span><button class="chip" data-a="uk" aria-pressed="${state.accent === "uk"}">British</button><button class="chip" data-a="us" aria-pressed="${state.accent === "us"}">American</button>${synth ? "" : `<span class="warn">This browser has no English voice. Try Chrome or Edge.</span>`}</div>` : ""}
     <div class="card" id="card">${inner}</div>
     ${total ? "" : `<div class="nextrow" style="margin-top:14px"><button class="btn" id="stop">Finish</button></div>`}`;
   $("#back").onclick = () => home(run.demo ? run.ex.id : undefined);
   const st = $("#stop"); if (st) st.onclick = () => finish();
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    state.accent = b.dataset.a; save();
+    document.querySelectorAll("[data-a]").forEach(x => x.setAttribute("aria-pressed", x.dataset.a === state.accent));
+    if (run.current) speak(run.current.en);
+    const a = $("#ans"); if (a && !run.answered) a.focus();
+  });
 }
 function next() {
   if (run.timer) { clearTimeout(run.timer); run.timer = null; }
