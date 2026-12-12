@@ -7,7 +7,7 @@ const VERBS = `
 be = was/were = been = být = I was at home yesterday. We were tired.
 become = became = become = stát se (někým) = She became a doctor in 2020.
 begin = began = begun = začít = The film began at seven o'clock.
-break = broke = broken = rozbít = Tom broke his leg last winter.
+break = broke = broken = rozbít = Archie broke his leg last winter.
 bring = brought = brought = přinést = Mum brought a cake to the party.
 build = built = built = stavět = They built a new school in our town.
 buy = bought = bought = koupit = I bought new trainers on Saturday.
@@ -17,7 +17,7 @@ come = came = come = přijít = My cousin came to see us on Sunday.
 cost = cost = cost = stát (o ceně) = The tickets cost ten pounds.
 cut = cut = cut = řezat, stříhat = Dad cut the bread with a big knife.
 do = did = done = dělat = I did my homework after school.
-draw = drew = drawn = kreslit = Anna drew a picture of her dog.
+draw = drew = drawn = kreslit = Edie drew a picture of her dog.
 drink = drank = drunk = pít = He drank a glass of milk.
 drive = drove = driven = řídit = Grandad drove us to the station.
 eat = ate = eaten = jíst = We ate pizza for dinner.
@@ -79,7 +79,7 @@ grow = grew = grown = růst, pěstovat = My little brother grew five centimetres
 hang = hung = hung = viset, pověsit = We hung the pictures on the wall.
 hide = hid = hidden = schovat = The children hid behind the door.
 learn = learnt = learnt = učit se = I learnt to swim when I was five.
-lend = lent = lent = půjčit (někomu) = I lent my pen to Sara.
+lend = lent = lent = půjčit (někomu) = I lent my pen to Fern.
 let = let = let = nechat, dovolit = Mum let me stay up late.
 lie = lay = lain = ležet = The cat lay in the sun all afternoon.
 light = lit = lit = zapálit = Dad lit the candles on the cake.
