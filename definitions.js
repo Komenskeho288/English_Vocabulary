@@ -1,4 +1,4 @@
-/* Short English definitions for the words in words.js. Used as hints in the Word Play tab.
+/* Short English definitions for the words in words.js. Used as hints in the Playtime tab.
    One word per line:  english word = definition
    Write the word exactly as in words.js. Keep definitions short and easy, and try not to use the word itself.
    Lines starting with ## are only there to help you find words; the level does not matter here.
