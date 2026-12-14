@@ -274,7 +274,8 @@ const VERBLIST = [];
    (lines "english word = translation"). To add a language: add it to LANGS and make its file. */
 const LANGS = [
   { code: "cs", name: "Czech", own: "Čeština" },
-  { code: "sk", name: "Slovak", own: "Slovenčina" }
+  { code: "sk", name: "Slovak", own: "Slovenčina" },
+  { code: "uk", name: "Ukrainian", own: "Українська" }
 ];
 const CS = { words: ALL.map(w => w.cz), verbs: VERBLIST.map(v => v.czOnly) };
 let LANG = LANGS[0];
@@ -618,12 +619,15 @@ function next() {
 }
 function others(w, n, key) {
   // Other words (prefer the same level) with a different answer.
-  const seen = new Set([norm(w[key])]);
+  // Translations can be in any alphabet, so they are compared with normT. Words with the same translation are never offered as wrong answers.
+  const nk = x => (key === "cz" ? normT : norm)(x[key]);
+  const seen = new Set([nk(w)]), sameCz = normT(w.cz);
   const same = shuffle(run.all.filter(x => x.lvl === w.lvl)), rest = shuffle(ALL);
   const res = [];
   for (const x of [...same, ...rest]) {
-    const k = norm(x[key]);
-    if (seen.has(k)) continue;
+    if (!x.cz || x === w) continue;
+    const k = nk(x);
+    if (seen.has(k) || (key !== "cz" && normT(x.cz) === sameCz)) continue;
     seen.add(k); res.push(x);
     if (res.length >= n) break;
   }
