@@ -150,6 +150,12 @@ a { color: var(--accent); }
 .wl .vt b { overflow-wrap: break-word; }
 footer { margin-top: 40px; color: var(--muted); font-size: 0.8rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Coloured top band (the shared tab bar keeps it in the puzzle colour). Set here too so the page
+   opens with the band already in place, without a jump. */
+@media (min-width:700px){body{background-image:linear-gradient(#16B85A,#16B85A);background-size:100% 250px;background-repeat:no-repeat}
+ .site-head .tagline{padding-bottom:64px}}
+.site-head .brand,.site-head .tagline{color:#14213d}
 </style>
 <script src="https://komenskeho288.github.io/tabs.js" defer></script>
 </head>
