@@ -49,7 +49,10 @@ a { color: var(--accent); }
 .site-head { margin-bottom: 24px; }
 .brand { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; letter-spacing: -0.02em; }
 .tagline { color: var(--muted); margin: 6px 0 0; max-width: 60ch; }
-.tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+.langpick { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted, #666); }
+.langpick select { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 10px; }
+.draftnote { margin: -8px 0 16px; font-size: 0.85rem; padding: 8px 12px; border-radius: 10px; background: #fff6d6; border: 1px solid #f0dc9a; color: #5c4a00; }
 .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .chip { border: 1px solid var(--line); background: var(--surface); padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
@@ -206,8 +209,15 @@ const ALL = [];
 const APOS = /[‘’‛′`´ʼʹ]/g;
 const norm = s => String(s).replace(APOS, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
   .replace(/\(.*?\)/g, " ").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
+/* Translations can be in any alphabet (Latin, Cyrillic...): this keeps all letters, drops accents and brackets. */
+const normT = s => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\(.*?\)/g, " ")
+  .replace(/[^\p{L}\p{N}'\s-]/gu, " ").replace(/\s+/g, " ").trim();
 const CZ_INDEX = {};
-ALL.forEach(w => { const k = norm(w.cz); (CZ_INDEX[k] = CZ_INDEX[k] || []).push(w); });
+function buildIndex() {
+  Object.keys(CZ_INDEX).forEach(k => delete CZ_INDEX[k]);
+  ALL.forEach(w => { if (!w.cz) return; const k = normT(w.cz); (CZ_INDEX[k] = CZ_INDEX[k] || []).push(w); });
+}
+buildIndex();
 const EN_SET = new Set(ALL.map(w => norm(w.en)));
 
 /* Synonyms and opposites (thesaurus.js): "word = same, same | opposite, opposite", grouped by "## Level N". */
@@ -228,7 +238,7 @@ const THES = [];
     if (!en || (!syn.length && !opp.length)) return;
     const L = LEVELS.find(l => l.id === lv) || LEVELS[LEVELS.length - 1];
     const known = ALL.find(w => norm(w.en) === norm(en));
-    THES.push({ en, syn, opp, lvl: L.id, lvlTitle: L.title, czOf: known ? known.cz : "",
+    THES.push({ en, syn, opp, lvl: L.id, lvlTitle: L.title, wi: known ? known.idx : -1, czOf: known ? known.cz : "",
       cz: [syn.length ? "= " + syn.join(", ") : "", opp.length ? "≠ " + opp.join(", ") : ""].filter(Boolean).join("   ") });
   });
 })();
@@ -259,6 +269,45 @@ const VERBLIST = [];
     VERBLIST.push({ en: p[0], past: p[1], pp: p[2], czOnly: p[3], ex: p.slice(4).join("=").trim(), lvl: L.id, lvlTitle: L.title, cz: `${p[1]} – ${p[2]} (${p[3]})` });
   });
 })();
+/* ---------- Translation language ----------
+   Czech translations are in words.js and verbs.js. Other languages are in lang/xx.js, one file per language
+   (lines "english word = translation"). To add a language: add it to LANGS and make its file. */
+const LANGS = [
+  { code: "cs", name: "Czech", own: "Čeština" },
+  { code: "sk", name: "Slovak", own: "Slovenčina" }
+];
+const CS = { words: ALL.map(w => w.cz), verbs: VERBLIST.map(v => v.czOnly) };
+let LANG = LANGS[0];
+function trMap(text) {
+  const m = {};
+  String(text || "").split("\n").forEach(line => {
+    line = line.trim();
+    if (!line || line.startsWith("#")) return;
+    const i = line.indexOf("="); if (i < 0) return;
+    const en = line.slice(0, i).trim().toLowerCase(), t = line.slice(i + 1).trim();
+    if (en && t && !(en in m)) m[en] = t;
+  });
+  return m;
+}
+function applyLang(code) {
+  const T = code !== "cs" && window.TRANSLATIONS && window.TRANSLATIONS[code];
+  const wm = T ? trMap(T.words) : null, vm = T ? trMap(T.verbs) : null;
+  ALL.forEach((w, i) => { w.cz = wm ? (wm[w.en.toLowerCase()] || "") : CS.words[i]; });   // no translation yet = word is left out
+  VERBLIST.forEach((v, i) => { v.czOnly = vm ? (vm[v.en.toLowerCase()] || "") : CS.verbs[i]; v.cz = `${v.past} – ${v.pp}${v.czOnly ? ` (${v.czOnly})` : ""}`; });
+  THES.forEach(t => { t.czOf = t.wi >= 0 ? ALL[t.wi].cz : ""; });
+  buildIndex();
+  LANG = Object.assign({}, LANGS.find(l => l.code === (T ? code : "cs")) || LANGS[0], { draft: !!(T && T.draft) });
+  document.documentElement.dataset.tr = LANG.code;
+}
+function loadLang(code, then) {
+  if (!LANGS.some(l => l.code === code)) code = "cs";
+  if (code === "cs" || (window.TRANSLATIONS && window.TRANSLATIONS[code])) { applyLang(code); return then(); }
+  const sc = document.createElement("script");
+  sc.src = `lang/${code}.js`;
+  sc.onload = () => { applyLang(code); then(); };
+  sc.onerror = () => { applyLang("cs"); then(); };
+  document.head.appendChild(sc);
+}
 const maxLevel = () => state.levels.reduce((a, b) => (b > a ? b : a), "p0");
 
 /* ---------- Wrong spellings (distractors) ---------- */
@@ -340,37 +389,42 @@ function speak(text) {
 
 /* ---------- Settings ---------- */
 const EXERCISES = [
-  { id: "spell", name: "Pick the spelling", desc: "See a Czech word. Choose the English word with the right spelling.", cz: true },
-  { id: "meaning", name: "What does it mean?", desc: "See an English word. Choose the Czech meaning." },
-  { id: "type", name: "Type the word", desc: "See a Czech word. Type it in English." },
+  { id: "spell", name: "Pick the spelling", desc: "See a {L} word. Choose the English word with the right spelling.", cz: true },
+  { id: "meaning", name: "What does it mean?", desc: "See an English word. Choose the {L} meaning." },
+  { id: "type", name: "Type the word", desc: "See a {L} word. Type it in English." },
   { id: "listen", name: "Listen and type", desc: "Hear an English word. Type what you hear.", voice: true },
-  { id: "listenpick", name: "Listen and choose", desc: "Hear an English word. Choose its Czech meaning.", voice: true },
+  { id: "listenpick", name: "Listen and choose", desc: "Hear an English word. Choose its {L} meaning.", voice: true },
   { id: "spot", name: "Spot the mistake", desc: "Four English words: one is spelled wrong. Find it." },
-  { id: "verbs", name: "Irregular verbs", desc: "You get the Czech, the infinitive, the past simple or the past participle. Type the other forms (go – went – gone)." },
+  { id: "verbs", name: "Irregular verbs", desc: "You get the {L} word, the infinitive, the past simple or the past participle. Type the other forms (go – went – gone)." },
   { id: "thes", name: "Synonyms and opposites", desc: "See an English word. Choose the word that means the same, or the opposite." }
 ];
-const state = Object.assign({ levels: ["p1"], units: [], ex: "spell", size: 10, accent: "uk" }, store.get("ww-settings", {}));
+const state = Object.assign({ levels: ["p1"], units: [], ex: "spell", size: 10, accent: "uk", lang: "cs" }, store.get("ww-settings", {}));
 state.levels = state.levels.filter(id => LEVELS.some(l => l.id === id));
 if (!state.levels.length && LEVELS.length) state.levels = [LEVELS[0].id];
-const save = () => store.set("ww-settings", { levels: state.levels, units: state.units, ex: state.ex, size: state.size, accent: state.accent });
+const save = () => store.set("ww-settings", { levels: state.levels, units: state.units, ex: state.ex, size: state.size, accent: state.accent, lang: state.lang });
 
 function pool() {
   if (state.ex === "thes") return THES.filter(t => state.levels.includes(t.lvl));
-  if (state.ex === "verbs") return VERBLIST.filter(v => v.lvl <= maxLevel());
+  if (state.ex === "verbs") return VERBLIST.filter(v => v.lvl <= maxLevel() && v.czOnly);
   const lv = LEVELS.filter(l => state.levels.includes(l.id));
   let words = [];
   lv.forEach(l => {
     const chosen = l.units.filter(u => state.units.includes(u.id));
     (chosen.length ? chosen : l.units).forEach(u => words.push(...u.words));
   });
-  return words;
+  return words.filter(w => w.cz);
 }
 
 function tabs(which) {
-  return `<div class="tabs">${[["home", "Practise"], ["thes", "Synonyms & opposites"], ["verbs", "Irregular verbs"], ["list", "Word lists"]].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${which === k}">${t}</button>`).join("")}</div>`;
+  return `<div class="tabs">${[["home", "Practise"], ["thes", "Synonyms & opposites"], ["verbs", "Irregular verbs"], ["list", "Word lists"]].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${which === k}">${t}</button>`).join("")}
+    <label class="langpick">Translations <select id="lang" data-which="${which}" aria-label="Language of the translations">${LANGS.map(l => `<option value="${l.code}" ${l.code === LANG.code ? "selected" : ""}>${esc(l.own)}</option>`).join("")}</select></label></div>
+    ${LANG.draft ? `<p class="draftnote">The ${esc(LANG.name)} translations are new and still being checked. If you find a mistake, please tell your teacher.</p>` : ""}`;
 }
 function bindTabs() {
-  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => ({ home, list: () => wordList(), thes: () => thesList(), verbs: () => verbList() })[b.dataset.tab]());
+  const go = t => ({ home, list: () => wordList(), thes: () => thesList(), verbs: () => verbList() })[t]();
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => go(b.dataset.tab));
+  const ls = $("#lang");
+  if (ls) ls.onchange = () => { state.lang = ls.value; save(); loadLang(state.lang, () => go(ls.dataset.which)); };
 }
 /* ---------- Home ---------- */
 function home(tried) {
@@ -391,7 +445,7 @@ function home(tried) {
     <section class="step">
       <div class="step-title"><span class="step-num">2</span><h2>Choose an exercise</h2></div>
       <p class="muted small" style="margin:-4px 0 12px">Not sure which one? Press <b>Try it</b> to see 3 examples. They don't count.</p>
-      <div class="ex-grid">${EXERCISES.map(e => `<div class="ex" aria-pressed="${state.ex === e.id}"><button class="ex-pick" data-e="${e.id}" aria-pressed="${state.ex === e.id}"><b>${esc(e.name)}</b><span>${esc(e.desc)}</span></button><button class="chip try" data-try="${e.id}">&#9654; Try it</button></div>`).join("")}</div>
+      <div class="ex-grid">${EXERCISES.map(e => `<div class="ex" aria-pressed="${state.ex === e.id}"><button class="ex-pick" data-e="${e.id}" aria-pressed="${state.ex === e.id}"><b>${esc(e.name)}</b><span>${esc(e.desc.replace(/\{L\}/g, LANG.name))}</span></button><button class="chip try" data-try="${e.id}">&#9654; Try it</button></div>`).join("")}</div>
     </section>
     <section class="step">
       <div class="step-title" id="step3"><span class="step-num">3</span><h2>How many words?</h2></div>
@@ -451,18 +505,18 @@ function wordList(q = "") {
   app.innerHTML = `
     ${tabs("list")}
     <section class="step">
-      <input class="search" id="q" type="search" placeholder="Search in English or Czech" value="${esc(q)}" autocomplete="off" spellcheck="false">
+      <input class="search" id="q" type="search" placeholder="Search in English or ${esc(LANG.name)}" value="${esc(q)}" autocomplete="off" spellcheck="false">
       <div class="row" style="margin-top:10px">${LEVELS.map(l => `<a class="chip" href="#wl-${l.id}" style="text-decoration:none;color:inherit">${esc(l.title)}</a>`).join("")}</div>
       <div class="wl" id="wl"></div>
     </section>`;
   bindTabs();
   const draw = () => {
-    const k = norm($("#q").value);
+    const k = norm($("#q").value), kt = normT($("#q").value);
     let html = "";
     LEVELS.forEach(l => {
       let lh = "";
       l.units.forEach(u => {
-        const ws = u.words.filter(w => !k || norm(w.en).includes(k) || norm(w.cz).includes(k));
+        const ws = u.words.filter(w => !kt || (k && norm(w.en).includes(k)) || normT(w.cz).includes(kt));
         if (!ws.length) return;
         lh += `<h3>${esc(u.name)}</h3><table>${ws.map(w => `<tr><td class="sp"><button class="say mini" data-say="${w.idx}" aria-label="Listen">${ICON.speak}</button></td><td class="en">${esc(w.en)}</td><td>${esc(w.cz)}</td></tr>`).join("")}</table>`;
       });
@@ -503,15 +557,15 @@ function verbList(q = "") {
   if (synth) synth.cancel();
   $("#app").innerHTML = `${tabs("verbs")}
     <section class="step">
-      <input class="search" id="q" type="search" placeholder="Search in English or Czech" value="${esc(q)}" autocomplete="off" spellcheck="false">
+      <input class="search" id="q" type="search" placeholder="Search in English or ${esc(LANG.name)}" value="${esc(q)}" autocomplete="off" spellcheck="false">
       <div class="wl" id="wl"></div>
     </section>`;
   bindTabs();
   const draw = () => {
-    const k = norm($("#q").value);
+    const k = norm($("#q").value), kt = normT($("#q").value);
     let html = "";
     LEVELS.forEach(l => {
-      const vs = VERBLIST.filter(v => v.lvl === l.id && (!k || norm(`${v.en} ${v.past} ${v.pp} ${v.czOnly}`).includes(k)));
+      const vs = VERBLIST.filter(v => v.lvl === l.id && (!kt || normT(`${v.en} ${v.past} ${v.pp} ${v.czOnly}`).includes(kt)));
       if (!vs.length) return;
       html += `<h2 class="lvl-title">From ${esc(l.title)}</h2><table class="vt">${vs.map(v => `<tr><td class="sp"><button class="say mini" data-say="${esc(v.en + ", " + v.past.replace(/\//g, ", ") + ", " + v.pp.replace(/\//g, ", "))}" aria-label="Listen">${ICON.speak}</button></td><td class="en">${esc(v.en)}<span class="muted small" style="display:block;font-weight:400">${esc(v.czOnly)}</span></td><td><b>${esc(v.past.replace(/\//g, " / "))}</b></td><td><b>${esc(v.pp.replace(/\//g, " / "))}</b></td></tr>${v.ex ? `<tr><td></td><td colspan="3" class="muted small" style="border-top:0;padding-top:0">${exSentence(v)}</td>` : ""}</tr>`).join("")}</table>`;
     });
@@ -701,7 +755,7 @@ function typeCard(w, ask, listen) {
     if (!got) { inp.focus(); return; }
     const target = norm(w.en);
     const okWords = new Set([target]);
-    if (!listen) (CZ_INDEX[norm(w.cz)] || []).forEach(x => okWords.add(norm(x.en)));  // another word with the same Czech meaning is fine too
+    if (!listen) (CZ_INDEX[normT(w.cz)] || []).forEach(x => okWords.add(norm(x.en)));  // another word with the same Czech meaning is fine too
     // Long and short forms, and "the/a" at the start, don't matter.
     const strip = s => s.replace(/^(the|a|an|to) /, "");
     let ok = [...okWords].some(t => t === got || strip(t) === strip(got));
@@ -749,7 +803,7 @@ function exSentence(v) {
   return h;
 }
 function qVerb(v) {
-  // Each time the page gives one thing at random (the Czech word, the infinitive, the past simple or the past participle) and students type the rest.
+  // Each time the page gives one thing at random (the translation, the infinitive, the past simple or the past participle) and students type the rest.
   const F = [["en", "infinitive"], ["past", "past simple"], ["pp", "past participle"]];
   const mode = ["cz", "en", "past", "pp"][rand(4)];
   const ask = F.filter(([k]) => k !== mode);
@@ -848,7 +902,7 @@ function finish() {
 }
 
 $("#counts").textContent = `${ALL.length} words in ${LEVELS.length} levels.`;
-home();
+loadLang(state.lang, () => home());
 </script>
 </body>
 </html>
