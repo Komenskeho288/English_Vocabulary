@@ -24,7 +24,7 @@ Lines starting with `##` are unit names. Each word should appear only once, in t
 To edit on GitHub: open `words.js`, click the pencil, change the lines, click **Commit changes**. The site updates in a minute or two.
 
 ## Translation languages
-Students choose the language of the translations in the **Translations** menu (top right). Czech is the default and lives in `words.js` and `verbs.js`. The other languages are in the `lang` folder, one file each: `sk.js` Slovak, `hr.js` Croatian, `lt.js` Lithuanian, `uk.js` Ukrainian. Only the translations change; the English words, levels and exercises stay the same.
+Students choose the language of the translations in the **Translations** menu (top right). Czech is the default and lives in `words.js` and `verbs.js`. The other languages are in the `lang` folder, one file each: `sk.js` Slovak, `hr.js` Croatian, `lt.js` Lithuanian, `pl.js` Polish, `uk.js` Ukrainian. Only the translations change; the English words, levels and exercises stay the same.
 
 Each file has one line per word, with the English exactly as in `words.js`:
 
@@ -32,7 +32,7 @@ Each file has one line per word, with the English exactly as in `words.js`:
 
 The irregular verbs are in the second part of the same file (`go = ísť`). A word with no line is simply left out when that language is chosen. While a file says `draft: true`, the site shows a note that the translations are still being checked. When a native speaker has checked the list, change it to `draft: false`.
 
-To add another language: make a new file in `lang` (copy one and change its code and lines), then add one line to the `LANGS` list in `index.html`, for example `{ code: "pl", name: "Polish", own: "Polski" },`.
+To add another language: make a new file in `lang` (copy one and change its code and lines), then add one line to the `LANGS` list in `index.html`, for example `{ code: "de", name: "German", own: "Deutsch" },`.
 
 ## Changing the synonyms and opposites
 They are in `thesaurus.js`, one line per word:
