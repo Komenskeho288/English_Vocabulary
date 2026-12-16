@@ -4,9 +4,7 @@
    A group can appear under several levels with the same name: students see all of its words up to their level.
    Each puzzle picks 4 groups, so keep groups clearly different and use each word only once in this file. */
 const WORDGROUPS = `
-## Level 1 (more words)
-Continents = Africa, Antarctica, Asia, Australia, Europe, North America, South America
-Safety gear = hi-vis vest, knee pads, elbow pads, wrist guards, seat belt
+## Level 1
 Computers and the internet = vlog, message, edit, update, group chat
 Free-time activities = hang out, ballet, sleepover, summer camp
 Appearance = blonde, curly, wavy

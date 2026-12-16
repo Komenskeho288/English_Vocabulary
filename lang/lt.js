@@ -6,7 +6,7 @@
 (window.TRANSLATIONS = window.TRANSLATIONS || {}).lt = {
 draft: true,
 words: `
-## Level 1 (more words)
+## Level 1
 blonde = šviesiaplaukis, šviesūs (plaukai)
 curly = garbanotas
 wavy = banguotas

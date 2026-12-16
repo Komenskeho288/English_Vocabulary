@@ -6,7 +6,7 @@
 (window.TRANSLATIONS = window.TRANSLATIONS || {}).sk = {
 draft: true,
 words: `
-## Level 1 (more words)
+## Level 1
 blonde = blond, blondavý (vlasy)
 curly = kučeravý
 wavy = vlnitý
