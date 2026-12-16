@@ -7,6 +7,50 @@
 draft: true,
 words: `
 ## Level 1
+blonde = plavokos, svijetle (kose)
+curly = kovrčav
+wavy = valovit
+skates = klizaljke, koturaljke
+bruised = s modricom, natučen
+ice pack = vrećica s ledom (hladni oblog)
+message = poruka
+vlog = vlog (video blog)
+sleepover = spavanje kod prijatelja
+summer camp = ljetni kamp
+training camp = sportske pripreme
+last week = prošli tjedan
+last month = prošli mjesec
+last year = prošle godine
+edit = montirati, uređivati (video)
+update = ažurirati
+group chat = grupni chat
+hang out = provoditi vrijeme (s prijateljima)
+harmonica = usna harmonika
+ballet = balet
+performance = nastup, izvedba
+bin = kanta za smeće
+hi-vis vest = reflektirajući prsluk
+knee pads = štitnici za koljena
+elbow pads = štitnici za laktove
+wrist guards = štitnici za zapešća
+seat belt = sigurnosni pojas
+zebra crossing = pješački prijelaz (zebra)
+dairy products = mliječni proizvodi
+side dish = prilog (uz jelo)
+human = čovjek, ljudski
+savannah = savana
+swamp = močvara
+Africa = Afrika
+Antarctica = Antarktika
+Asia = Azija
+Australia = Australija
+Europe = Europa
+North America = Sjeverna Amerika
+South America = Južna Amerika
+live = živjeti, stanovati
+try = pokušati, probati
+sail = ploviti, jedriti
+## Level 1
 apple = jabuka
 bag = torba
 board = ploča

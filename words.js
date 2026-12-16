@@ -140,6 +140,15 @@ Thursday = čtvrtek
 Friday = pátek
 Saturday = sobota
 Sunday = neděle
+human = člověk, lidský
+live = žít, bydlet
+Africa = Afrika
+Antarctica = Antarktida
+Asia = Asie
+Australia = Austrálie
+Europe = Evropa
+North America = Severní Amerika
+South America = Jižní Amerika
 ## Unit 2
 bedroom = ložnice
 bike = kolo (jízdní)
@@ -233,6 +242,8 @@ nose = nos
 tail = ocas
 teeth = zuby
 wing = křídlo
+savannah = savana
+swamp = bažina
 ## Unit 3
 clock = hodiny
 concert = koncert
@@ -292,6 +303,25 @@ know = vědět, znát
 questionnaire = dotazník
 results = výsledky
 survey = průzkum
+message = textová zpráva, vzkaz
+vlog = vlog (videoblog)
+sleepover = přespání u kamaráda
+summer camp = letní tábor
+training camp = sportovní soustředění
+last week = minulý týden
+last month = minulý měsíc
+last year = loni, minulý rok
+edit = upravit, sestříhat
+update = aktualizovat
+group chat = skupinový chat
+hang out = trávit čas (s kamarády)
+harmonica = foukací harmonika
+ballet = balet
+performance = vystoupení, výkon
+dairy products = mléčné výrobky
+side dish = příloha k jídlu
+try = zkusit, ochutnat
+sail = plout, plachtit
 ## Unit 4
 bed = postel
 behind = za
@@ -367,6 +397,7 @@ police = policie
 village = vesnice
 north = sever
 south = jih
+bin = koš na odpadky
 ## Unit 5
 bald = plešatý
 beard = vousy
@@ -424,6 +455,18 @@ ground = zem, půda
 hide = schovat
 painter = malíř
 famous = slavný
+blonde = blond, blonďatý (vlasy)
+curly = kudrnatý
+wavy = vlnitý
+skates = brusle
+bruised = pohmožděný, s modřinou
+ice pack = sáček s ledem (studený obklad)
+hi-vis vest = reflexní vesta
+knee pads = chrániče kolen
+elbow pads = chrániče loktů
+wrist guards = chrániče zápěstí
+seat belt = bezpečnostní pás
+zebra crossing = přechod pro chodce
 ` },
 { id: "p2", title: "Level 2", words: `
 ## Unit 0

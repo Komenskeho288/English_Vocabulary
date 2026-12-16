@@ -7,6 +7,50 @@
 draft: true,
 words: `
 ## Level 1
+blonde = білявий, світле (волосся)
+curly = кучерявий
+wavy = хвилястий
+skates = ковзани, ролики
+bruised = забитий, у синцях
+ice pack = пакет з льодом (холодний компрес)
+message = повідомлення
+vlog = влог (відеоблог)
+sleepover = ночівля в друга
+summer camp = літній табір
+training camp = спортивні збори
+last week = минулого тижня
+last month = минулого місяця
+last year = торік, минулого року
+edit = редагувати, монтувати
+update = оновлювати
+group chat = груповий чат
+hang out = проводити час (з друзями)
+harmonica = губна гармоніка
+ballet = балет
+performance = виступ
+bin = смітник, кошик для сміття
+hi-vis vest = світловідбивний жилет
+knee pads = наколінники
+elbow pads = налокітники
+wrist guards = захист для зап'ясть
+seat belt = пасок безпеки
+zebra crossing = пішохідний перехід (зебра)
+dairy products = молочні продукти
+side dish = гарнір
+human = людська істота, людський
+savannah = савана
+swamp = болото
+Africa = Африка
+Antarctica = Антарктида
+Asia = Азія
+Australia = Австралія
+Europe = Європа
+North America = Північна Америка
+South America = Південна Америка
+live = жити
+try = пробувати, куштувати
+sail = плисти під вітрилом
+## Level 1
 apple = яблуко
 bag = сумка
 board = дошка

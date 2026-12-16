@@ -5,6 +5,12 @@
    Each puzzle picks 4 groups, so keep groups clearly different and use each word only once in this file. */
 const WORDGROUPS = `
 ## Level 1
+Computers and the internet = vlog, message, edit, update, group chat
+Free-time activities = hang out, ballet, sleepover, summer camp
+Appearance = blonde, curly, wavy
+Musical instruments = harmonica
+Landscape = savannah, swamp
+## Level 1
 Colours = red, blue, green, yellow, pink, purple, brown, grey, black, white
 Family = aunt, uncle, brother, sister, daughter, son, cousin, father, mother, grandfather, grandmother
 Days of the week = Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday
