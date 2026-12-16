@@ -1,63 +1,8 @@
 /* Word lists for the Vocabulary Warm-up.
    One word per line:  english word = český překlad
    Lines starting with ## are unit names. A word should appear only once, in the first level where it appears.
-   Level 0 words go with a young learners' course (about A1+); each is a word not found in Levels 1-7.
    Level 1-4 words are chosen to go with the Project course (Oxford University Press), Project 1-4. This site is not connected to OUP. Translations and exercises were written for this site. */
 const WORDLISTS = [
-{ id: "p0", title: "Level 0", words: `
-## Unit 1
-blonde = blond, blonďatý (vlasy)
-curly = kudrnatý
-wavy = vlnitý
-skates = brusle
-bruised = pohmožděný, s modřinou
-ice pack = sáček s ledem (studený obklad)
-## Unit 2
-message = textová zpráva, vzkaz
-vlog = vlog (videoblog)
-sleepover = přespání u kamaráda
-summer camp = letní tábor
-training camp = sportovní soustředění
-## Unit 3
-last week = minulý týden
-last month = minulý měsíc
-last year = loni, minulý rok
-## Unit 4
-edit = upravit, sestříhat
-update = aktualizovat
-group chat = skupinový chat
-hang out = trávit čas (s kamarády)
-harmonica = foukací harmonika
-ballet = balet
-performance = vystoupení, výkon
-## Unit 5
-bin = koš na odpadky
-hi-vis vest = reflexní vesta
-knee pads = chrániče kolen
-elbow pads = chrániče loktů
-wrist guards = chrániče zápěstí
-seat belt = bezpečnostní pás
-zebra crossing = přechod pro chodce
-## Unit 6
-dairy products = mléčné výrobky
-side dish = příloha k jídlu
-## Unit 7
-human = člověk, lidský
-savannah = savana
-swamp = bažina
-## Unit 8
-Africa = Afrika
-Antarctica = Antarktida
-Asia = Asie
-Australia = Austrálie
-Europe = Evropa
-North America = Severní Amerika
-South America = Jižní Amerika
-## Unit 9
-live = žít, bydlet
-try = zkusit, ochutnat
-sail = plout, plachtit
-` },
 { id: "p1", title: "Level 1", words: `
 ## Unit 0
 apple = jablko
@@ -479,6 +424,50 @@ ground = zem, půda
 hide = schovat
 painter = malíř
 famous = slavný
+## More words
+blonde = blond, blonďatý (vlasy)
+curly = kudrnatý
+wavy = vlnitý
+skates = brusle
+bruised = pohmožděný, s modřinou
+ice pack = sáček s ledem (studený obklad)
+message = textová zpráva, vzkaz
+vlog = vlog (videoblog)
+sleepover = přespání u kamaráda
+summer camp = letní tábor
+training camp = sportovní soustředění
+last week = minulý týden
+last month = minulý měsíc
+last year = loni, minulý rok
+edit = upravit, sestříhat
+update = aktualizovat
+group chat = skupinový chat
+hang out = trávit čas (s kamarády)
+harmonica = foukací harmonika
+ballet = balet
+performance = vystoupení, výkon
+bin = koš na odpadky
+hi-vis vest = reflexní vesta
+knee pads = chrániče kolen
+elbow pads = chrániče loktů
+wrist guards = chrániče zápěstí
+seat belt = bezpečnostní pás
+zebra crossing = přechod pro chodce
+dairy products = mléčné výrobky
+side dish = příloha k jídlu
+human = člověk, lidský
+savannah = savana
+swamp = bažina
+Africa = Afrika
+Antarctica = Antarktida
+Asia = Asie
+Australia = Austrálie
+Europe = Evropa
+North America = Severní Amerika
+South America = Jižní Amerika
+live = žít, bydlet
+try = zkusit, ochutnat
+sail = plout, plachtit
 ` },
 { id: "p2", title: "Level 2", words: `
 ## Unit 0

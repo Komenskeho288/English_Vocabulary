@@ -6,7 +6,7 @@
 (window.TRANSLATIONS = window.TRANSLATIONS || {}).hr = {
 draft: true,
 words: `
-## Level 0
+## Level 1 (more words)
 blonde = plavokos, svijetle (kose)
 curly = kovrčav
 wavy = valovit

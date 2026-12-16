@@ -4,7 +4,7 @@
    Lines starting with ## are only there to help you find words; the level does not matter here.
    A word with no line here simply has no definition hint. */
 const DEFINITIONS = `
-## Level 0
+## Level 1 (more words)
 blonde = pale yellow, used for hair
 curly = hair with lots of small rings in it
 wavy = hair that goes up and down a little, not straight

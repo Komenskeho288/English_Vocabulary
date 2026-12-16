@@ -6,7 +6,7 @@
 (window.TRANSLATIONS = window.TRANSLATIONS || {}).pl = {
 draft: true,
 words: `
-## Level 0
+## Level 1 (more words)
 blonde = blond, jasne (włosy)
 curly = kręcony
 wavy = falowany

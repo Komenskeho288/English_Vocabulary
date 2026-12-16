@@ -6,7 +6,7 @@
 (window.TRANSLATIONS = window.TRANSLATIONS || {}).uk = {
 draft: true,
 words: `
-## Level 0
+## Level 1 (more words)
 blonde = білявий, світле (волосся)
 curly = кучерявий
 wavy = хвилястий
