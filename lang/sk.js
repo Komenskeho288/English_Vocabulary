@@ -6,6 +6,50 @@
 (window.TRANSLATIONS = window.TRANSLATIONS || {}).sk = {
 draft: true,
 words: `
+## Level 0
+blonde = blond, blondavý (vlasy)
+curly = kučeravý
+wavy = vlnitý
+skates = korčule
+bruised = pomliaždený, s modrinou
+ice pack = vrecko s ľadom (studený obklad)
+message = textová správa, odkaz
+vlog = vlog (videoblog)
+sleepover = prespávanie u kamaráta
+summer camp = letný tábor
+training camp = športové sústredenie
+last week = minulý týždeň
+last month = minulý mesiac
+last year = vlani, minulý rok
+edit = upraviť, zostrihať
+update = aktualizovať
+group chat = skupinový chat
+hang out = tráviť čas (s kamarátmi)
+harmonica = ústna harmonika
+ballet = balet
+performance = vystúpenie, výkon
+bin = kôš na odpadky
+hi-vis vest = reflexná vesta
+knee pads = chrániče kolien
+elbow pads = chrániče lakťov
+wrist guards = chrániče zápästia
+seat belt = bezpečnostný pás
+zebra crossing = priechod pre chodcov
+dairy products = mliečne výrobky
+side dish = príloha k jedlu
+human = človek, ľudský
+savannah = savana
+swamp = močiar
+Africa = Afrika
+Antarctica = Antarktída
+Asia = Ázia
+Australia = Austrália
+Europe = Európa
+North America = Severná Amerika
+South America = Južná Amerika
+live = žiť, bývať
+try = skúsiť, ochutnať
+sail = plaviť sa, plachtiť
 ## Level 1
 apple = jablko
 bag = taška

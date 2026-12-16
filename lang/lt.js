@@ -6,6 +6,50 @@
 (window.TRANSLATIONS = window.TRANSLATIONS || {}).lt = {
 draft: true,
 words: `
+## Level 0
+blonde = šviesiaplaukis, šviesūs (plaukai)
+curly = garbanotas
+wavy = banguotas
+skates = pačiūžos, riedučiai
+bruised = sumuštas, su mėlyne
+ice pack = ledo maišelis (šaltas kompresas)
+message = žinutė
+vlog = vlogas (vaizdo tinklaraštis)
+sleepover = nakvynė pas draugą
+summer camp = vasaros stovykla
+training camp = sporto stovykla
+last week = praėjusią savaitę
+last month = praėjusį mėnesį
+last year = pernai, praėjusiais metais
+edit = redaguoti, montuoti
+update = atnaujinti
+group chat = grupės pokalbis
+hang out = leisti laiką (su draugais)
+harmonica = lūpinė armonikėlė
+ballet = baletas
+performance = spektaklis, pasirodymas scenoje
+bin = šiukšliadėžė
+hi-vis vest = atšvaitinė liemenė
+knee pads = kelių apsaugos
+elbow pads = alkūnių apsaugos
+wrist guards = riešų apsaugos
+seat belt = saugos diržas
+zebra crossing = pėsčiųjų perėja (zebras)
+dairy products = pieno produktai
+side dish = garnyras
+human = žmogus, žmogiškas
+savannah = savana
+swamp = pelkė
+Africa = Afrika
+Antarctica = Antarktida
+Asia = Azija
+Australia = Australija
+Europe = Europa
+North America = Šiaurės Amerika
+South America = Pietų Amerika
+live = gyventi
+try = bandyti, paragauti
+sail = plaukti burlaiviu, buriuoti
 ## Level 1
 apple = obuolys
 bag = krepšys

@@ -6,6 +6,50 @@
 (window.TRANSLATIONS = window.TRANSLATIONS || {}).pl = {
 draft: true,
 words: `
+## Level 0
+blonde = blond, jasne (włosy)
+curly = kręcony
+wavy = falowany
+skates = łyżwy, rolki
+bruised = posiniaczony, stłuczony
+ice pack = woreczek z lodem (zimny okład)
+message = wiadomość
+vlog = vlog (wideoblog)
+sleepover = nocowanie u kolegi
+summer camp = obóz letni, kolonie
+training camp = obóz sportowy
+last week = w zeszłym tygodniu
+last month = w zeszłym miesiącu
+last year = w zeszłym roku
+edit = edytować, montować
+update = aktualizować
+group chat = czat grupowy
+hang out = spędzać czas (z przyjaciółmi)
+harmonica = harmonijka ustna
+ballet = balet
+performance = występ
+bin = kosz na śmieci
+hi-vis vest = kamizelka odblaskowa
+knee pads = nakolanniki
+elbow pads = nałokietniki
+wrist guards = ochraniacze na nadgarstki
+seat belt = pas bezpieczeństwa
+zebra crossing = przejście dla pieszych (zebra)
+dairy products = nabiał, produkty mleczne
+side dish = dodatek do obiadu
+human = człowiek, ludzki
+savannah = sawanna
+swamp = bagno
+Africa = Afryka
+Antarctica = Antarktyda
+Asia = Azja
+Australia = Australia
+Europe = Europa
+North America = Ameryka Północna
+South America = Ameryka Południowa
+live = żyć, mieszkać
+try = próbować, spróbować
+sail = płynąć żaglówką
 ## Level 1
 apple = jabłko
 bag = torba
